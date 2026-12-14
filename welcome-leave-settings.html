@@ -502,7 +502,7 @@
         });
         if (resp.ok) {
           setSaveState(true);
-          showNotice("已儲存設定並同步至後端。");
+          showNotice(`已儲存設定並同步至後端（伺服器 ID: ${currentGuildId}，狀態碼: ${resp.status}）。`);
           return;
         }
       } catch (e) {
@@ -510,7 +510,7 @@
       }
 
       setSaveState(true);
-      showNotice("已儲存設定至本機。");
+      showNotice(`已儲存設定至本機（伺服器 ID: ${currentGuildId}）；若後端尚未同步，請確認 Render 服務已啟動。`);
     }
 
     async function loadSavedSettings() {
