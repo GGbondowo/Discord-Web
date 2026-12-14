@@ -357,6 +357,23 @@
 
   <script>
     const API_BASE = "https://discord-web-ag31.onrender.com";
+    function getSessionToken() {
+      const p = new URLSearchParams(window.location.search);
+      const fromUrl = p.get("session_token");
+      if (fromUrl) {
+        localStorage.setItem("shiro_session_token", fromUrl);
+        return fromUrl;
+      }
+      return localStorage.getItem("shiro_session_token") || "";
+    }
+
+    function authHeaders(extra = {}) {
+      const tok = getSessionToken();
+      const h = Object.assign({}, extra);
+      if (tok) h["Authorization"] = `Bearer ${tok}`;
+      return h;
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     let currentGuildId = (urlParams.get("guild_id") || "1539462699967193098").trim();
     let currentGuildName = (urlParams.get("guild_name") || "Cat Is Thinking").trim();
