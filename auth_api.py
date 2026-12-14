@@ -2,66 +2,17 @@ import os
 import hmac
 import json
 import base64
+import asyncio
 import hashlib
 import secrets
+import urllib.request
+import urllib.error
 from urllib.parse import urlencode
 
 import httpx
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-
-import os
-import json
-import asyncio
-import urllib.request
-import urllib.error
-from fastapi import APIRouter, HTTPException  # 若 auth_api.py 已用 app = FastAPI()，直接用 @app.get(...) 即可
-
-
-def _fetch_discord_channels_sync(guild_id: str, bot_token: str) -> list[dict]:
-    url = f"https://discord.com/api/v10/guilds/{guild_id}/channels"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "Authorization": f"Bot {bot_token}",
-            "User-Agent": "ShiroBotDashboard (https://github.com/ggbondowo/Discord-Web, 1.0)",
-        },
-        method="GET",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="ignore")
-        raise HTTPException(status_code=exc.code, detail=f"Discord API 錯誤: {detail}") from exc
-    except urllib.error.URLError as exc:
-        raise HTTPException(status_code=502, detail=f"無法連線至 Discord API: {exc.reason}") from exc
-
-    # type == 0 為一般文字頻道；若要包含公告頻道可改為 (0, 5)
-    text_channels = [
-        ch for ch in data
-        if isinstance(ch, dict) and ch.get("type") in (0,)
-    ]
-    text_channels.sort(key=lambda ch: (ch.get("position", 0), str(ch.get("id", ""))))
-
-    return [
-        {"id": str(ch["id"]), "name": str(ch.get("name", ""))}
-        for ch in text_channels
-        if "id" in ch
-    ]
-
-
-# 若你的 FastAPI 實例名稱是 `app`，請將下面兩行改成 `@app.get("/api/guilds/{guild_id}/channels")`
-@router.get("/api/guilds/{guild_id}/channels")
-async def get_guild_channels(guild_id: str):
-    bot_token = os.environ.get("BOT_TOKEN", "").strip()
-    if not bot_token:
-        raise HTTPException(status_code=500, detail="Render 環境變數缺少 BOT_TOKEN")
-    if not guild_id.isdigit():
-        raise HTTPException(status_code=400, detail="無效的 guild_id")
-
-    return await asyncio.to_thread(_fetch_discord_channels_sync, guild_id, bot_token)
 
 DISCORD_CLIENT_ID = os.environ.get("DISCORD_CLIENT_ID", "")
 DISCORD_CLIENT_SECRET = os.environ.get("DISCORD_CLIENT_SECRET", "")
@@ -110,6 +61,58 @@ def has_admin_perm(guild: dict) -> bool:
         return (perm & 0x8) == 0x8
     except Exception:
         return False
+
+
+def _fetch_discord_channels_sync(guild_id: str, bot_token: str) -> list[dict]:
+    url = f"https://discord.com/api/v10/guilds/{guild_id}/channels"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Bot {bot_token}",
+            "User-Agent": "ShiroBotDashboard (https://github.com/ggbondowo/Discord-Web, 1.0)",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="ignore")
+        raise HTTPException(status_code=exc.code, detail=f"Discord API 錯誤: {detail}") from exc
+    except urllib.error.URLError as exc:
+        raise HTTPException(status_code=502, detail=f"無法連線至 Discord API: {exc.reason}") from exc
+
+    # type == 0 為一般文字頻道；若要包含公告頻道可改為 (0, 5)
+    text_channels = [
+        ch for ch in data
+        if isinstance(ch, dict) and ch.get("type") in (0,)
+    ]
+    text_channels.sort(key=lambda ch: (ch.get("position", 0), str(ch.get("id", ""))))
+
+    return [
+        {"id": str(ch["id"]), "name": str(ch.get("name", ""))}
+        for ch in text_channels
+        if "id" in ch
+    ]
+
+
+@app.get("/api/guilds/{guild_id}/channels")
+async def get_guild_channels(guild_id: str, request: Request):
+    session = verify_session(request.cookies.get(COOKIE_NAME))
+    if not session:
+        raise HTTPException(status_code=401, detail="尚未登入")
+
+    allowed_guild_ids = {str(g.get("id")) for g in session.get("guilds", [])}
+    if guild_id not in allowed_guild_ids:
+        raise HTTPException(status_code=403, detail="無權限存取此伺服器的頻道")
+
+    bot_token = (os.environ.get("BOT_TOKEN") or BOT_TOKEN or "").strip()
+    if not bot_token:
+        raise HTTPException(status_code=500, detail="Render 環境變數缺少 BOT_TOKEN")
+    if not guild_id.isdigit():
+        raise HTTPException(status_code=400, detail="無效的 guild_id")
+
+    return await asyncio.to_thread(_fetch_discord_channels_sync, guild_id, bot_token)
 
 
 @app.get("/auth/discord/login")
