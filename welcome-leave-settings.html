@@ -3,29 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>歡迎與離開訊息設定</title>
+  <title>Shiro Bot — 伺服器與訊息設定</title>
   <style>
     :root {
-      --bg: #0f131a;
-      --card: #181e29;
-      --card-border: #283142;
-      --text: #eef2f7;
-      --muted: #9aa7bd;
+      --bg: #0b0e14;
+      --card: #121722;
+      --card-2: #182030;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #98a4b8;
       --primary: #5865f2;
       --primary-hover: #4752c4;
-      --secondary: #2b3344;
-      --secondary-hover: #364054;
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-border: rgba(245, 158, 11, 0.45);
-      --warn-text: #fbbf24;
+      --secondary: #1e2638;
+      --secondary-hover: #28334b;
       --ok-bg: rgba(34, 197, 94, 0.14);
-      --ok-border: rgba(34, 197, 94, 0.45);
+      --ok-border: rgba(34, 197, 94, 0.4);
       --ok-text: #4ade80;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.4);
+      --warn-text: #fbbf24;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -47,12 +46,39 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .topbar h1 {
       margin: 0;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .user-chip img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
     }
 
     .topbar-right {
@@ -65,10 +91,9 @@
     .status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       border: 1px solid var(--warn-border);
       background: var(--warn-bg);
@@ -81,22 +106,112 @@
       color: var(--ok-text);
     }
 
+    button, a.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      color: #fff;
+      background: var(--primary);
+      transition: background 0.15s ease;
+    }
+
+    button:hover, a.btn-link:hover { background: var(--primary-hover); }
+    button.secondary, a.btn-link.secondary { background: var(--secondary); }
+    button.secondary:hover, a.btn-link.secondary:hover { background: var(--secondary-hover); }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .guild-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .guild-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .guild-card.active {
+      border-color: var(--primary);
+      background: var(--card-2);
+    }
+
+    .guild-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .guild-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .guild-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .guild-name {
+      font-weight: 600;
+      font-size: 0.96rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .guild-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .notice-bar {
       display: none;
       margin-bottom: 18px;
       padding: 12px 16px;
       border-radius: 10px;
-      border: 1px solid var(--card-border);
-      background: #1b2230;
-      color: #d6deeb;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #dce4f2;
       font-size: 0.92rem;
     }
 
-    .notice-bar.show {
-      display: block;
-    }
+    .notice-bar.show { display: block; }
 
-    .grid {
+    .config-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 20px;
@@ -105,7 +220,7 @@
 
     .card {
       background: var(--card);
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
       margin-bottom: 20px;
@@ -121,7 +236,7 @@
 
     .card-header h2 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
     }
 
     .field {
@@ -141,8 +256,8 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
-      border: 1px solid var(--card-border);
-      background: #10151e;
+      border: 1px solid var(--border);
+      background: #0d111a;
       color: var(--text);
       font-size: 0.95rem;
     }
@@ -160,30 +275,6 @@
       margin-top: 16px;
     }
 
-    button {
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: none;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: var(--primary);
-      transition: background 0.15s ease;
-    }
-
-    button:hover {
-      background: var(--primary-hover);
-    }
-
-    button.secondary {
-      background: var(--secondary);
-    }
-
-    button.secondary:hover {
-      background: var(--secondary-hover);
-    }
-
     .unsaved-hint {
       font-size: 0.88rem;
       color: var(--warn-text);
@@ -197,8 +288,8 @@
     }
 
     .preview-box {
-      background: #10151e;
-      border: 1px solid var(--card-border);
+      background: #0d111a;
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
       margin-bottom: 14px;
@@ -210,7 +301,7 @@
     }
 
     .preview-body {
-      color: #d6deeb;
+      color: #dce4f2;
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -226,38 +317,37 @@
 </head>
 <body>
   <div class="container">
-    <div class="topbar">
-      <h1>伺服器歡迎與離開訊息設定</h1>
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>伺服器管理與訊息設定</h1>
+        <div class="user-chip" id="userChip">驗證登入狀態中...</div>
+      </div>
       <div class="topbar-right">
         <div id="globalSaveStatus" class="status-badge">尚未儲存</div>
         <button type="button" class="secondary" id="backHomeBtn">回首頁</button>
+        <button type="button" class="secondary" id="logoutBtn">登出</button>
       </div>
-    </div>
+    </header>
 
     <div id="noticeBar" class="notice-bar"></div>
 
-    <div class="grid">
-      <div>
-                <section class="card">
-          <div class="card-header">
-            <h2>直接發送訊息到聊天室</h2>
+    <section>
+      <h2 class="section-title">你擁有管理權限的伺服器</h2>
+      <div id="guildListGrid" class="guild-grid">
+        <div class="guild-card">
+          <div class="guild-meta">
+            <div class="guild-icon">...</div>
+            <div>
+              <div class="guild-name">載入伺服器清單中...</div>
+              <div class="guild-sub">請稍候</div>
+            </div>
           </div>
-          <div class="field">
-            <label for="directSendChannel">選擇聊天室</label>
-            <select id="directSendChannel">
-              <option value="">載入聊天室中...</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="directSendContent">訊息內容</label>
-            <textarea id="directSendContent" placeholder="輸入要發送到該聊天室的訊息..."></textarea>
-          </div>
-          <div class="actions">
-            <button type="button" id="directSendBtn">發送訊息</button>
-            <span id="directSendStatus" class="muted"></span>
-          </div>
-        </section>
+        </div>
+      </div>
+    </section>
 
+    <div id="settingsWorkspace" class="config-grid">
+      <div>
         <section class="card">
           <div class="card-header">
             <h2>歡迎訊息設定</h2>
@@ -267,7 +357,7 @@
           </div>
 
           <div class="field">
-            <label for="guildSelect">伺服器</label>
+            <label for="guildSelect">目前設定伺服器</label>
             <select id="guildSelect">
               <option value="1539462699967193098" selected>Cat Is Thinking (1539462699967193098)</option>
             </select>
@@ -275,7 +365,7 @@
 
           <div class="field">
             <label for="welcomeChannel">發送頻道</label>
-            <select id="welcomeChannel" data-label="# 歡迎">
+            <select id="welcomeChannel">
               <option value="">載入聊天室中...</option>
             </select>
           </div>
@@ -314,7 +404,7 @@
 
           <div class="field">
             <label for="leaveChannel">發送頻道</label>
-            <select id="leaveChannel" data-label="# 離開">
+            <select id="leaveChannel">
               <option value="">載入聊天室中...</option>
             </select>
           </div>
@@ -355,6 +445,7 @@
 
   <script>
     const API_BASE = "https://discord-web-ag31.onrender.com";
+
     function getSessionToken() {
       const p = new URLSearchParams(window.location.search);
       const fromUrl = p.get("session_token");
@@ -372,20 +463,23 @@
       return h;
     }
 
-
-
     const urlParams = new URLSearchParams(window.location.search);
     let currentGuildId = (urlParams.get("guild_id") || "1539462699967193098").trim();
     let currentGuildName = (urlParams.get("guild_name") || "Cat Is Thinking").trim();
+    let managedGuildsCache = [];
+    let botClientId = "";
 
     let currentBannerName = "";
     let currentBannerDataUrl = "";
     let hasUnsavedChanges = true;
 
     const els = {
+      userChip: document.getElementById("userChip"),
       globalStatus: document.getElementById("globalSaveStatus"),
       backHomeBtn: document.getElementById("backHomeBtn"),
+      logoutBtn: document.getElementById("logoutBtn"),
       noticeBar: document.getElementById("noticeBar"),
+      guildListGrid: document.getElementById("guildListGrid"),
       notes: Array.from(document.querySelectorAll(".save-state-note")),
       saveButtons: Array.from(document.querySelectorAll(".save-settings-btn")),
       guildSelect: document.getElementById("guildSelect"),
@@ -416,6 +510,63 @@
       }
       els.noticeBar.className = "notice-bar show";
       els.noticeBar.textContent = msg;
+    }
+
+    function buildInviteUrl(guildId) {
+      const baseId = botClientId || "1480964446624034977";
+      const scope = "bot%20applications.commands";
+      const perms = "8";
+      return `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(baseId)}&permissions=${perms}&scope=${scope}&guild_id=${encodeURIComponent(guildId)}&disable_guild_select=true`;
+    }
+
+    function renderGuildCards(guilds) {
+      if (!Array.isArray(guilds) || guilds.length === 0) {
+        els.guildListGrid.innerHTML = `<div class="guild-card"><div class="guild-name">找不到擁有管理權限的伺服器</div></div>`;
+        return;
+      }
+      els.guildListGrid.innerHTML = "";
+      for (const g of guilds) {
+        const gid = String(g.id);
+        const gname = String(g.name || gid);
+        const joined = g.bot_joined !== false;
+        const card = document.createElement("div");
+        card.className = `guild-card${gid === currentGuildId ? " active" : ""}`;
+
+        const initial = gname.slice(0, 2).toUpperCase();
+        const iconHtml = g.icon_url
+          ? `<img src="${g.icon_url}" alt="${gname}" />`
+          : initial;
+
+        const actionHtml = joined
+          ? `<button type="button" class="${gid === currentGuildId ? "" : "secondary"} select-guild-btn" data-gid="${gid}">${gid === currentGuildId ? "設定中" : "開始設定"}</button>`
+          : `<a class="btn-link" href="${buildInviteUrl(gid)}" target="_blank" rel="noopener">邀請機器人</a>`;
+
+        card.innerHTML = `
+          <div class="guild-meta">
+            <div class="guild-icon">${iconHtml}</div>
+            <div style="min-width:0;">
+              <div class="guild-name" title="${gname}">${gname}</div>
+              <div class="guild-sub">${joined ? "機器人已加入" : "尚未加入機器人"}</div>
+            </div>
+          </div>
+          <div>${actionHtml}</div>
+        `;
+        els.guildListGrid.appendChild(card);
+      }
+
+      els.guildListGrid.querySelectorAll(".select-guild-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetId = btn.getAttribute("data-gid");
+          if (!targetId) return;
+          currentGuildId = targetId;
+          const found = managedGuildsCache.find((item) => String(item.id) === targetId);
+          currentGuildName = found ? String(found.name) : targetId;
+          els.guildSelect.value = currentGuildId;
+          renderGuildCards(managedGuildsCache);
+          await loadSavedSettings();
+          showNotice(`已切換至伺服器「${currentGuildName}」。`);
+        });
+      });
     }
 
     function formatPreviewText(raw) {
@@ -533,13 +684,13 @@
       try {
         const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(currentGuildId)}/config`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders({ "Content-Type": "application/json" }),
           credentials: "include",
           body: JSON.stringify(payload),
         });
         if (resp.ok) {
           setSaveState(true);
-          showNotice(`已儲存設定並同步至後端（伺服器 ID: ${currentGuildId}，狀態碼: ${resp.status}）。`);
+          showNotice(`已儲存設定並同步至後端（伺服器：${currentGuildName}）。`);
           return;
         }
       } catch (e) {
@@ -547,7 +698,47 @@
       }
 
       setSaveState(true);
-      showNotice(`已儲存設定至本機（伺服器 ID: ${currentGuildId}）；若後端尚未同步，請確認 Render 服務已啟動。`);
+      showNotice(`已儲存設定至本機（伺服器：${currentGuildName}）。`);
+    }
+
+    function populateChannelSelect(selectEl, channels, preferredId) {
+      if (!selectEl) return;
+      const prevVal = preferredId || selectEl.value || "";
+      selectEl.innerHTML = "";
+      for (const c of channels) {
+        const opt = document.createElement("option");
+        opt.value = String(c.id);
+        opt.textContent = `# ${c.name}`;
+        selectEl.appendChild(opt);
+      }
+      const isNumericId = (v) => /^\d{15,22}$/.test(String(v || "").trim());
+      if (prevVal && Array.from(selectEl.options).some((o) => o.value === String(prevVal))) {
+        selectEl.value = String(prevVal);
+      } else if (prevVal && isNumericId(prevVal)) {
+        const fallbackOpt = document.createElement("option");
+        fallbackOpt.value = String(prevVal);
+        fallbackOpt.textContent = `# ${prevVal}`;
+        selectEl.appendChild(fallbackOpt);
+        selectEl.value = String(prevVal);
+      }
+    }
+
+    async function loadChannelsForGuild(guildId) {
+      try {
+        const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(guildId)}/channels`, {
+          method: "GET",
+          credentials: "include",
+          headers: authHeaders(),
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const list = Array.isArray(data.channels) ? data.channels : [];
+        if (list.length === 0) return;
+        populateChannelSelect(els.welcomeChannel, list, els.welcomeChannel ? els.welcomeChannel.value : "");
+        populateChannelSelect(els.leaveChannel, list, els.leaveChannel ? els.leaveChannel.value : "");
+      } catch (e) {
+        // keep current options
+      }
     }
 
     async function loadSavedSettings() {
@@ -564,6 +755,7 @@
         const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(currentGuildId)}/config`, {
           method: "GET",
           credentials: "include",
+          headers: authHeaders(),
         });
         if (resp.ok) {
           const remoteCfg = await resp.json();
@@ -572,18 +764,39 @@
       } catch (e) {
         // ignore offline/404
       }
+
+      await loadChannelsForGuild(currentGuildId);
     }
 
     async function initSessionGuilds() {
+      getSessionToken();
       try {
         const resp = await fetch(`${API_BASE}/api/me`, {
           method: "GET",
           credentials: "include",
           headers: authHeaders(),
         });
-        if (!resp.ok) return;
+        if (!resp.ok) {
+          window.location.replace("./?login_error=session_expired");
+          return;
+        }
         const data = await resp.json();
-        if (data && data.authenticated && Array.isArray(data.guilds) && data.guilds.length > 0) {
+        if (!data || !data.authenticated || !data.user) {
+          window.location.replace("./?login_error=not_authenticated");
+          return;
+        }
+
+        if (data.client_id) {
+          botClientId = String(data.client_id);
+        }
+
+        const displayName = data.user.global_name || data.user.username || "Discord 用戶";
+        els.userChip.innerHTML = data.user.avatar_url
+          ? `<img src="${data.user.avatar_url}" alt="${displayName}" /><span>${displayName}</span>`
+          : `<span>${displayName}</span>`;
+
+        if (Array.isArray(data.guilds) && data.guilds.length > 0) {
+          managedGuildsCache = data.guilds;
           els.guildSelect.innerHTML = "";
           for (const g of data.guilds) {
             const opt = document.createElement("option");
@@ -595,10 +808,13 @@
           currentGuildId = String(matched.id);
           currentGuildName = String(matched.name);
           els.guildSelect.value = currentGuildId;
+          renderGuildCards(managedGuildsCache);
           await loadSavedSettings();
+        } else {
+          renderGuildCards([]);
         }
       } catch (e) {
-        // fallback to default guild
+        window.location.replace("./?login_error=network_error");
       }
     }
 
@@ -606,10 +822,23 @@
       window.location.href = "./";
     });
 
+    els.logoutBtn.addEventListener("click", async () => {
+      try {
+        await fetch(`${API_BASE}/api/logout`, {
+          method: "POST",
+          credentials: "include",
+          headers: authHeaders(),
+        });
+      } catch (e) {}
+      localStorage.removeItem("shiro_session_token");
+      window.location.href = "./";
+    });
+
     els.guildSelect.addEventListener("change", async (e) => {
       currentGuildId = e.target.value;
       const selectedOpt = e.target.options[e.target.selectedIndex];
       currentGuildName = selectedOpt ? selectedOpt.textContent.replace(/\s*\(\d+\)$/, "") : currentGuildId;
+      renderGuildCards(managedGuildsCache);
       await loadSavedSettings();
     });
 
@@ -656,105 +885,7 @@
       }
     });
 
-
-    function populateChannelSelect(selectEl, channels, preferredId) {
-      if (!selectEl) return;
-      const prevVal = preferredId || selectEl.value || "";
-      selectEl.innerHTML = "";
-      for (const c of channels) {
-        const opt = document.createElement("option");
-        opt.value = String(c.id);
-        opt.textContent = `# ${c.name}`;
-        selectEl.appendChild(opt);
-      }
-      const isNumericId = (v) => /^\d{15,22}$/.test(String(v || "").trim());
-      if (prevVal && Array.from(selectEl.options).some((o) => o.value === String(prevVal))) {
-        selectEl.value = String(prevVal);
-      } else if (prevVal && isNumericId(prevVal)) {
-        const fallbackOpt = document.createElement("option");
-        fallbackOpt.value = String(prevVal);
-        fallbackOpt.textContent = `# ${prevVal}`;
-        selectEl.appendChild(fallbackOpt);
-        selectEl.value = String(prevVal);
-      }
-    }
-
-    async function loadChannelsForGuild(guildId) {
-      const chSelect = document.getElementById("directSendChannel");
-      const statusEl = document.getElementById("directSendStatus");
-      if (!chSelect) return;
-      chSelect.innerHTML = `<option value="">載入聊天室中...</option>`;
-      try {
-        const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(guildId)}/channels`, {
-          method: "GET",
-          credentials: "include",
-          headers: authHeaders(),
-        });
-        const data = await resp.json();
-        const list = Array.isArray(data.channels) ? data.channels : [];
-        if (!resp.ok || list.length === 0) {
-          chSelect.innerHTML = `<option value="">找不到可用聊天室</option>`;
-          if (statusEl && data && data.error) statusEl.textContent = data.error;
-          return;
-        }
-        populateChannelSelect(chSelect, list, "");
-        populateChannelSelect(els.welcomeChannel, list, els.welcomeChannel ? els.welcomeChannel.value : "");
-        populateChannelSelect(els.leaveChannel, list, els.leaveChannel ? els.leaveChannel.value : "");
-        if (statusEl) statusEl.textContent = `已載入 ${list.length} 個聊天室`;
-      } catch (e) {
-        chSelect.innerHTML = `<option value="">載入聊天室失敗</option>`;
-        if (statusEl) statusEl.textContent = e && e.message ? e.message : String(e);
-      }
-    }
-
-    const origLoadSaved = loadSavedSettings;
-    loadSavedSettings = async function () {
-      await origLoadSaved();
-      await loadChannelsForGuild(currentGuildId);
-    };
-
-    const directSendBtn = document.getElementById("directSendBtn");
-    if (directSendBtn) {
-      directSendBtn.addEventListener("click", async () => {
-        const chSelect = document.getElementById("directSendChannel");
-        const contentEl = document.getElementById("directSendContent");
-        const statusEl = document.getElementById("directSendStatus");
-        const channelId = chSelect ? chSelect.value : "";
-        const content = contentEl ? contentEl.value.trim() : "";
-        if (!channelId) {
-          showNotice("請先選擇要發送的聊天室。");
-          return;
-        }
-        if (!content) {
-          showNotice("請先輸入要發送的訊息內容。");
-          return;
-        }
-        directSendBtn.disabled = true;
-        try {
-          const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(currentGuildId)}/send-message`, {
-            method: "POST",
-            headers: authHeaders({ "Content-Type": "application/json" }),
-            credentials: "include",
-            body: JSON.stringify({ channel_id: channelId, content }),
-          });
-          const data = await resp.json();
-          if (resp.ok && data.ok) {
-            if (contentEl) contentEl.value = "";
-            if (statusEl) statusEl.textContent = "已發送";
-            showNotice(`已成功發送訊息至頻道 ${channelId}。`);
-          } else {
-            showNotice(`發送失敗：${data.error || resp.status}`);
-          }
-        } catch (err) {
-          showNotice(`發送錯誤：${err.message}`);
-        } finally {
-          directSendBtn.disabled = false;
-        }
-      });
-    }
-
     updatePreviews();
-    loadSavedSettings();
     initSessionGuilds();
   </script>
 </body>

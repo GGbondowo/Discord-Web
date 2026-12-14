@@ -3,305 +3,254 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shiro Bot 控制面板</title>
+  <title>Shiro Bot — 乾淨簡約控制台</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0f1115;
-      --card: #171a21;
-      --border: #282d3a;
-      --text: #eef1f6;
-      --muted: #9aa3b2;
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #182030;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #98a4b8;
       --accent: #5865f2;
       --accent-hover: #4752c4;
-      --danger: #ed4245;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.45);
+      --danger-text: #fca5a5;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 24px;
+      min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at 50% 0%, rgba(88, 101, 242, 0.16), transparent 55%), var(--bg);
       color: var(--text);
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    .topbar {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+    }
+
+    .nav {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
+      padding: 18px 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 14, 20, 0.72);
+      backdrop-filter: blur(10px);
     }
 
-    .topbar-left,
-    .topbar-right {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
     }
 
-    .avatar {
-      width: 40px;
-      height: 40px;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      object-fit: cover;
-      background: #222631;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
     }
 
-    .muted {
-      color: var(--muted);
-      font-size: 0.92rem;
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .status-banner {
-      display: none;
-      margin-bottom: 18px;
-      padding: 12px 16px;
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #1b202b;
+      border: 1px solid transparent;
       font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    .status-banner.error {
-      display: block;
-      border-color: rgba(237, 66, 69, 0.55);
-      background: rgba(237, 66, 69, 0.14);
-      color: #ff9c9e;
-    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(0.99); }
 
-    .status-banner.info {
-      display: block;
-      border-color: rgba(88, 101, 242, 0.5);
-      background: rgba(88, 101, 242, 0.14);
-      color: #c7ceff;
+    .hero {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
     }
 
     .hero-card {
-      background: var(--card);
+      width: 100%;
+      max-width: 580px;
+      text-align: center;
+      padding: 44px 32px;
+      border-radius: 20px;
+      background: rgba(18, 23, 34, 0.85);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: #c7d2fe;
+      background: rgba(88, 101, 242, 0.16);
+      border: 1px solid rgba(88, 101, 242, 0.35);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 2rem;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    p.lead {
+      margin: 0 auto 28px;
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .cta-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .hero-info {
-      max-width: 560px;
-    }
-
-    .hero-info h1 {
-      margin: 0 0 8px 0;
-      font-size: 1.5rem;
-    }
-
-    .hero-logo {
-      width: 112px;
-      height: 112px;
-      border-radius: 16px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      background: #101318;
-    }
-
-    button {
-      cursor: pointer;
-      border-radius: 8px;
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: #fff;
-      padding: 10px 18px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      font-family: inherit;
-    }
-
-    button:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    button.secondary {
-      background: #232836;
-      border-color: var(--border);
-    }
-
-    button.secondary:hover:not(:disabled) {
-      background: #2c3345;
-    }
-
-    .actions {
-      display: flex;
+      justify-content: center;
       gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 18px;
+    }
+
+    .error-banner {
+      display: none;
+      margin: 0 auto 22px;
+      max-width: 460px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.92rem;
+      text-align: left;
+    }
+
+    .error-banner.show { display: block; }
+
+    .footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <div class="topbar-left">
-        <img id="userAvatar" class="avatar" src="" alt="Avatar" style="display:none;" />
-        <div>
-          <div id="userDisplay">尚未登入 Discord</div>
-          <div id="authSubtext" class="muted">請先登入以進入伺服器歡迎與離開訊息設定</div>
-        </div>
-      </div>
-
-      <div class="topbar-right">
-        <button id="loginBtn" type="button">使用 Discord 登入</button>
-        <button id="goSettingsBtn" class="secondary" type="button">前往設定頁</button>
-        <button id="logoutBtn" class="secondary" type="button" style="display:none;">登出</button>
-      </div>
+  <header class="nav">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Shiro Bot</span>
     </div>
+    <div class="nav-actions" id="navActions">
+      <button type="button" class="btn" id="navLoginBtn">Discord 登入</button>
+    </div>
+  </header>
 
-    <div id="statusBanner" class="status-banner"></div>
-
+  <main class="hero">
     <section class="hero-card">
-      <div class="hero-info">
-        <h1>Shiro Bot 伺服器設定中心</h1>
-        <div class="muted">
-          登入 Discord 後將自動前往設定頁面，管理伺服器的歡迎訊息、離開訊息與頻道設定；若登入取消或失敗，會回到首頁。
-        </div>
-        <div class="actions">
-          <button id="heroLoginBtn" type="button">使用 Discord 登入並前往設定</button>
-          <button id="heroSettingsBtn" class="secondary" type="button">直接開啟設定頁</button>
-        </div>
+      <div class="hero-tag">Discord Server Dashboard</div>
+      <h1>簡潔管理你的伺服器通知</h1>
+      <p class="lead">登入 Discord 即可查看你擁有管理權限的伺服器、一鍵邀請機器人，並設定歡迎與離開訊息。</p>
+
+      <div id="loginErrorBox" class="error-banner"></div>
+
+      <div class="cta-row" id="heroCta">
+        <button type="button" class="btn" id="heroLoginBtn">使用 Discord 登入</button>
       </div>
-      <img class="hero-logo" src="./shiro.webp" alt="Shiro Bot" onerror="this.style.display='none';" />
     </section>
-  </div>
+  </main>
+
+  <footer class="footer">Shiro Bot Control Panel</footer>
 
   <script>
     const API_BASE = "https://discord-web-ag31.onrender.com";
-    const SETTINGS_PAGE_URL = "./welcome-leave-settings.html";
-    const HOME_PAGE_URL = "./";
 
-    const el = {
-      statusBanner: document.getElementById("statusBanner"),
-      userAvatar: document.getElementById("userAvatar"),
-      userDisplay: document.getElementById("userDisplay"),
-      authSubtext: document.getElementById("authSubtext"),
-      loginBtn: document.getElementById("loginBtn"),
-      heroLoginBtn: document.getElementById("heroLoginBtn"),
-      goSettingsBtn: document.getElementById("goSettingsBtn"),
-      heroSettingsBtn: document.getElementById("heroSettingsBtn"),
-      logoutBtn: document.getElementById("logoutBtn"),
-    };
-
-    function showStatus(message, type = "info") {
-      if (!message) {
-        el.statusBanner.className = "status-banner";
-        el.statusBanner.textContent = "";
-        return;
+    function getSessionToken() {
+      const p = new URLSearchParams(window.location.search);
+      const fromUrl = p.get("session_token");
+      if (fromUrl) {
+        localStorage.setItem("shiro_session_token", fromUrl);
+        return fromUrl;
       }
-      el.statusBanner.className = `status-banner ${type}`;
-      el.statusBanner.textContent = message;
-    }
-
-    function goToLogin() {
-      window.location.href = `${API_BASE}/auth/discord/login`;
-    }
-
-    function goToSettings(user = null) {
-      const target = new URL(SETTINGS_PAGE_URL, window.location.href);
-      if (user && user.id) target.searchParams.set("user_id", String(user.id));
-      if (user && user.username) target.searchParams.set("username", String(user.username));
-      window.location.href = target.toString();
-    }
-
-    function getStoredToken() {
       return localStorage.getItem("shiro_session_token") || "";
     }
 
-    function setStoredToken(tok) {
-      if (tok) localStorage.setItem("shiro_session_token", tok);
-      else localStorage.removeItem("shiro_session_token");
+    function authHeaders(extra = {}) {
+      const tok = getSessionToken();
+      const h = Object.assign({}, extra);
+      if (tok) h["Authorization"] = `Bearer ${tok}`;
+      return h;
+    }
+
+    function startDiscordLogin() {
+      window.location.href = `${API_BASE}/auth/discord/login`;
+    }
+
+    function showLoginErrorIfAny() {
+      const params = new URLSearchParams(window.location.search);
+      const err = params.get("login_error");
+      const box = document.getElementById("loginErrorBox");
+      if (err && box) {
+        box.textContent = `登入未完成（${err}），已回到首頁。請重新使用 Discord 登入。`;
+        box.classList.add("show");
+      }
     }
 
     async function checkSession() {
-      const params = new URLSearchParams(window.location.search);
-      const loginError = params.get("login_error");
-      const urlToken = params.get("session_token");
-      if (urlToken) {
-        setStoredToken(urlToken);
-      }
-
-      if (loginError) {
-        const cleanUrl = new URL(HOME_PAGE_URL, window.location.href);
-        window.history.replaceState({}, "", cleanUrl.toString());
-        showStatus(`Discord 登入失敗或已取消（${loginError}），已回到首頁。`, "error");
-      }
-
+      getSessionToken();
       try {
-        const headers = {};
-        const tok = getStoredToken();
-        if (tok) headers["Authorization"] = `Bearer ${tok}`;
         const resp = await fetch(`${API_BASE}/api/me`, {
           method: "GET",
           credentials: "include",
-          headers,
+          headers: authHeaders(),
         });
         if (!resp.ok) return;
         const data = await resp.json();
         if (data && data.authenticated && data.user) {
-          el.userDisplay.textContent = data.user.global_name || data.user.username || "Discord 使用者";
-          el.authSubtext.textContent = `已登入（ID: ${data.user.id || ""}）`;
-          if (data.user.avatar_url) {
-            el.userAvatar.src = data.user.avatar_url;
-            el.userAvatar.style.display = "block";
+          const navActions = document.getElementById("navActions");
+          const heroCta = document.getElementById("heroCta");
+          const displayName = data.user.global_name || data.user.username || "已登入";
+          if (navActions) {
+            navActions.innerHTML = `<a class="btn" href="./welcome-leave-settings.html">進入控制台（${displayName}）</a>`;
           }
-          el.loginBtn.style.display = "none";
-          el.heroLoginBtn.style.display = "none";
-          el.logoutBtn.style.display = "inline-block";
-
-          if (!loginError) {
-            goToSettings(data.user);
+          if (heroCta) {
+            heroCta.innerHTML = `<a class="btn" href="./welcome-leave-settings.html">前往伺服器列表</a>`;
           }
         }
-      } catch (err) {
-        if (!loginError) {
-          showStatus(`無法連線至後端 API（${API_BASE}）：${err.message}`, "error");
-        }
+      } catch (e) {
+        // stay on clean home view
       }
     }
 
-    el.loginBtn.addEventListener("click", goToLogin);
-    el.heroLoginBtn.addEventListener("click", goToLogin);
-    el.goSettingsBtn.addEventListener("click", () => goToSettings(null));
-    el.heroSettingsBtn.addEventListener("click", () => goToSettings(null));
+    document.getElementById("navLoginBtn").addEventListener("click", startDiscordLogin);
+    document.getElementById("heroLoginBtn").addEventListener("click", startDiscordLogin);
 
-    el.logoutBtn.addEventListener("click", async () => {
-      try {
-        setStoredToken("");
-        await fetch(`${API_BASE}/api/logout`, {
-          method: "POST",
-          credentials: "include",
-        });
-      } finally {
-        window.location.href = HOME_PAGE_URL;
-      }
-    });
-
+    showLoginErrorIfAny();
     checkSession();
   </script>
 </body>

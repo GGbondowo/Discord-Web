@@ -376,11 +376,12 @@ def _extract_session(request: Request) -> dict | None:
 def api_me(request: Request):
     session_data = _extract_session(request)
     if not session_data or not session_data.get("user"):
-        return JSONResponse({"authenticated": False, "user": None, "guilds": []}, status_code=200)
+        return JSONResponse({"authenticated": False, "user": None, "guilds": [], "client_id": CLIENT_ID}, status_code=200)
     return JSONResponse({
         "authenticated": True,
         "user": session_data.get("user"),
         "guilds": session_data.get("guilds", []),
+        "client_id": CLIENT_ID,
     }, status_code=200)
 
 
