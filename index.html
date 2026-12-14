@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shiro Bot 控制面板</title>
+  <title>Shiro Bot - 官網與控制面板</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -12,8 +12,8 @@
         extend: {
           colors: {
             dcBg: '#000000',
-            dcDark: '#0a0a0c',
-            dcCard: '#111114',
+            dcDark: '#060608',
+            dcCard: '#0e0e11',
             dcInput: '#050507',
             dcBlurple: '#5865F2',
             dcBlurpleHover: '#4752C4',
@@ -25,10 +25,10 @@
     };
   </script>
 </head>
-<body class="bg-dcBg text-dcText min-h-screen flex flex-col">
+<body class="bg-dcBg text-dcText min-h-screen flex flex-col selection:bg-dcBlurple selection:text-white">
   <!-- 頂部導覽列 -->
-  <header class="bg-dcDark border-b border-white/10 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
+  <header class="bg-dcDark border-b border-white/10 px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+    <button type="button" onclick="goLanding()" class="flex items-center gap-3 text-left cursor-pointer">
       <img
         src="./shiro.webp"
         alt="Shiro Bot"
@@ -36,56 +36,117 @@
       />
       <div>
         <h1 class="text-lg font-bold leading-tight">Shiro Bot</h1>
-        <p class="text-xs text-dcMuted">網頁原型階段（需登入 Discord 後使用）</p>
+        <p class="text-xs text-dcMuted">Discord 伺服器控制台</p>
       </div>
-    </div>
+    </button>
 
-    <!-- 已登入狀態列 -->
-    <div id="userBar" class="hidden flex-wrap items-center gap-3 text-sm">
-      <div class="flex items-center gap-2 bg-dcCard border border-white/10 rounded-full pl-1.5 pr-3 py-1">
-        <img
-          id="userAvatar"
-          src="./shiro.webp"
-          alt="Discord 頭像"
-          class="w-6 h-6 rounded-full object-cover"
-        />
-        <span id="userName" class="text-xs font-medium text-dcText">已登入使用者</span>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <label for="guildSelect" class="text-dcMuted text-xs">伺服器：</label>
-        <select
-          id="guildSelect"
-          onchange="renderAll()"
-          class="bg-dcInput text-dcText rounded px-3 py-1.5 text-xs border border-white/10 focus:outline-none focus:border-dcBlurple"
-        >
-          <option value="100000000000000001">範例伺服器 A（測試群）</option>
-          <option value="100000000000000002">範例伺服器 B（社群群）</option>
-        </select>
-      </div>
-
+    <div class="flex flex-wrap items-center gap-3 text-sm">
       <button
         type="button"
-        onclick="logoutUser()"
-        class="px-3 py-1.5 text-xs rounded border border-white/15 text-dcMuted hover:text-dcText hover:bg-white/5 transition"
+        onclick="goLanding()"
+        class="px-3 py-1.5 text-xs rounded border border-white/10 text-dcMuted hover:text-dcText hover:bg-white/5 transition cursor-pointer"
       >
-        登出
+        首頁
       </button>
+
+      <button
+        id="navStartBtn"
+        type="button"
+        onclick="clickStartSetup()"
+        class="px-3.5 py-1.5 text-xs font-medium rounded bg-dcBlurple hover:bg-dcBlurpleHover text-white transition cursor-pointer"
+      >
+        開始設定
+      </button>
+
+      <!-- 已登入狀態資訊 -->
+      <div id="userBar" class="hidden items-center gap-2.5">
+        <div class="flex items-center gap-2 bg-dcCard border border-white/10 rounded-full pl-1.5 pr-3 py-1">
+          <img
+            id="userAvatar"
+            src="./shiro.webp"
+            alt="Discord 頭像"
+            class="w-6 h-6 rounded-full object-cover"
+          />
+          <span id="userName" class="text-xs font-medium text-dcText">已登入使用者</span>
+        </div>
+        <button
+          type="button"
+          onclick="logoutUser()"
+          class="px-3 py-1.5 text-xs rounded border border-white/15 text-dcMuted hover:text-dcText hover:bg-white/5 transition cursor-pointer"
+        >
+          登出
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- 未登入畫面：進入控制面板前先登入 Discord -->
-  <div id="loginScreen" class="flex-1 flex items-center justify-center p-6 bg-dcBg">
-    <div class="w-full max-w-md bg-dcCard border border-white/10 rounded-xl p-7 text-center space-y-5">
+  <!-- 1. 首頁（含「開始設定」按鈕） -->
+  <section id="landingView" class="flex-1 flex items-center justify-center px-6 py-12 bg-dcBg">
+    <div class="max-w-4xl w-full space-y-10">
+      <div class="bg-dcCard border border-white/10 rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center gap-8">
+        <img
+          src="./shiro.webp"
+          alt="Shiro Bot"
+          class="w-36 h-36 rounded-2xl object-cover border border-white/15 shrink-0"
+        />
+        <div class="space-y-4 text-center md:text-left flex-1">
+          <div class="inline-block text-xs px-3 py-1 rounded-full bg-white/5 border border-white/10 text-dcMuted">
+            Shiro Bot Web Dashboard
+          </div>
+          <h2 class="text-3xl md:text-4xl font-bold tracking-tight">
+            一鍵管理你的 Discord 伺服器設定
+          </h2>
+          <p class="text-sm md:text-base text-dcMuted leading-relaxed">
+            登入 Discord 並挑選你擁有管理員權限的伺服器，即可直接邀請 Shiro Bot、自訂歡迎訊息（含上方「歡迎」文字與下方自訂大圖）、離開訊息，並提交 BUG 回報。
+          </p>
+          <div class="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <button
+              type="button"
+              onclick="clickStartSetup()"
+              class="bg-dcBlurple hover:bg-dcBlurpleHover text-white font-semibold px-6 py-3 rounded-lg text-sm transition cursor-pointer"
+            >
+              開始設定
+            </button>
+            <button
+              type="button"
+              onclick="openDirectInviteModal()"
+              class="bg-dcInput hover:bg-white/5 text-dcText border border-white/15 font-medium px-5 py-3 rounded-lg text-sm transition cursor-pointer"
+            >
+              直接邀請 BOT
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-1.5">
+          <p class="text-sm font-semibold">👋 歡迎與離開訊息</p>
+          <p class="text-xs text-dcMuted leading-relaxed">支援變數替換，歡迎訊息內建上方「歡迎」文字與下方用戶自訂大圖預覽。</p>
+        </div>
+        <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-1.5">
+          <p class="text-sm font-semibold">🛡️ 管理員伺服器篩選</p>
+          <p class="text-xs text-dcMuted leading-relaxed">登入 Discord 後列出你擁有管理員權限的伺服器，可一鍵邀請 Bot 或進入設定。</p>
+        </div>
+        <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-1.5">
+          <p class="text-sm font-semibold">🐛 BUG 回報表單</p>
+          <p class="text-xs text-dcMuted leading-relaxed">快速整理問題分類、指令/功能、描述與重現步驟，輸出結構化 JSON。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Discord 登入畫面 -->
+  <section id="loginView" class="hidden flex-1 items-center justify-center p-6 bg-dcBg">
+    <div class="w-full max-w-md bg-dcCard border border-white/10 rounded-2xl p-7 text-center space-y-5">
       <img
         src="./shiro.webp"
         alt="Shiro Bot"
         class="w-20 h-20 rounded-full object-cover mx-auto border border-white/15"
       />
       <div class="space-y-1.5">
-        <h2 class="text-xl font-bold">登入 Discord 以使用 Shiro Bot</h2>
+        <h2 class="text-xl font-bold">登入 Discord</h2>
         <p class="text-sm text-dcMuted leading-relaxed">
-          請先使用你的 Discord 帳號登入，驗證身分後即可管理歡迎/離開訊息與提交 Bug 回報。
+          請先登入你的 Discord 帳號，以便讀取你擁有管理員權限的伺服器。
         </p>
       </div>
 
@@ -100,27 +161,65 @@
         <span>使用 Discord 登入</span>
       </button>
 
-      <div class="pt-2 border-t border-white/10">
+      <div class="pt-3 border-t border-white/10">
         <button
           type="button"
-          onclick="previewAsMockUser()"
+          onclick="mockDiscordLogin()"
           class="text-xs text-dcMuted hover:text-dcText underline cursor-pointer"
         >
-          前端原型預覽：模擬已登入 Discord 帳號
+          前端原型預覽：模擬已登入 Discord（顯示管理員伺服器）
         </button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- 已登入後才顯示的控制面板主體 -->
-  <div id="dashboardShell" class="hidden flex-1 flex flex-col md:flex-row">
-    <!-- 左側功能選單 -->
-    <aside class="w-full md:w-64 bg-dcDark border-b md:border-b-0 md:border-r border-white/10 p-3 space-y-1">
+  <!-- 3. 擁有管理員權限的伺服器列表 -->
+  <section id="guildsView" class="hidden flex-1 px-6 py-8 max-w-5xl w-full mx-auto space-y-6 bg-dcBg">
+    <div class="bg-dcCard border border-white/10 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-bold">你擁有管理員權限的伺服器</h2>
+        <p class="text-xs text-dcMuted mt-1">
+          可直接邀請 Shiro Bot 加入伺服器，或點擊「進入設定」管理歡迎/離開訊息與 BUG 回報。
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="botClientIdInput" class="text-xs text-dcMuted shrink-0">Bot Client ID：</label>
+        <input
+          id="botClientIdInput"
+          type="text"
+          oninput="saveBotClientId()"
+          placeholder="填入你的 Application ID"
+          class="bg-dcInput text-dcText rounded px-3 py-1.5 text-xs border border-white/15 focus:outline-none focus:border-dcBlurple w-48"
+        />
+      </div>
+    </div>
+
+    <div id="adminGuildsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- 4. 伺服器設定控制台（歡迎訊息、離開訊息、BUG 回報） -->
+  <section id="panelView" class="hidden flex-1 flex-col md:flex-row bg-dcBg">
+    <!-- 左側選單 -->
+    <aside class="w-full md:w-64 bg-dcDark border-b md:border-b-0 md:border-r border-white/10 p-3 space-y-1.5">
+      <button
+        type="button"
+        onclick="goGuildsList()"
+        class="w-full text-left px-3 py-2 rounded text-xs font-medium text-dcMuted hover:text-dcText hover:bg-white/5 flex items-center gap-2 mb-2 border border-white/10 cursor-pointer"
+      >
+        <span>←</span>
+        <span>切換伺服器</span>
+      </button>
+
+      <div class="px-3 py-2 rounded bg-dcCard border border-white/10 mb-2">
+        <p class="text-[11px] text-dcMuted">目前設定伺服器</p>
+        <p id="activeGuildName" class="text-sm font-semibold truncate">伺服器名稱</p>
+      </div>
+
       <button
         id="tabGreetings"
         type="button"
         onclick="switchTab('greetings')"
-        class="w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 bg-white/10 text-dcText"
+        class="w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 bg-white/10 text-dcText cursor-pointer"
       >
         <span>👋</span>
         <span>歡迎與離開訊息</span>
@@ -129,19 +228,20 @@
         id="tabBug"
         type="button"
         onclick="switchTab('bug')"
-        class="w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 text-dcMuted hover:bg-white/5 hover:text-dcText"
+        class="w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 text-dcMuted hover:bg-white/5 hover:text-dcText cursor-pointer"
       >
         <span>🐛</span>
-        <span>Bug 回報表單</span>
+        <span>BUG 回報</span>
       </button>
     </aside>
 
     <!-- 右側主內容區 -->
     <main class="flex-1 p-6 max-w-6xl w-full mx-auto bg-dcBg">
       <!-- 分頁 1：歡迎與離開訊息 -->
-      <section id="panelGreetings" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div id="panelGreetings" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="space-y-6">
-          <div class="bg-dcCard border border-white/10 rounded-lg p-5 space-y-4">
+          <!-- 歡迎訊息設定 -->
+          <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-semibold">歡迎訊息設定</h2>
               <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
@@ -177,9 +277,9 @@
                   歡迎訊息內容
                 </label>
                 <div class="flex flex-wrap gap-1.5">
-                  <button type="button" onclick="insertVar('welcomeMessage', '{user}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText">{user}</button>
-                  <button type="button" onclick="insertVar('welcomeMessage', '{server}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText">{server}</button>
-                  <button type="button" onclick="insertVar('welcomeMessage', '{member_count}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText">{member_count}</button>
+                  <button type="button" onclick="insertVar('welcomeMessage', '{user}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText cursor-pointer">{user}</button>
+                  <button type="button" onclick="insertVar('welcomeMessage', '{server}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText cursor-pointer">{server}</button>
+                  <button type="button" onclick="insertVar('welcomeMessage', '{member_count}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText cursor-pointer">{member_count}</button>
                 </div>
               </div>
               <textarea
@@ -189,9 +289,33 @@
                 class="w-full bg-dcInput text-dcText rounded p-3 text-sm border border-white/10 focus:outline-none focus:border-dcBlurple"
               >歡迎 {user} 加入 {server}！你是第 {member_count} 位成員。</textarea>
             </div>
+
+            <!-- 用戶自己上傳歡迎大圖 -->
+            <div class="space-y-2 pt-1">
+              <label for="welcomeBannerInput" class="block text-xs uppercase tracking-wider text-dcMuted">
+                歡迎大圖上傳（顯示於歡迎 UI 下方）
+              </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  id="welcomeBannerInput"
+                  type="file"
+                  accept="image/*"
+                  onchange="handleWelcomeImageUpload(event)"
+                  class="block w-full text-xs text-dcMuted file:mr-3 file:py-2 file:px-3 file:rounded file:border file:border-white/15 file:text-xs file:font-medium file:bg-dcInput file:text-dcText hover:file:bg-white/10 cursor-pointer"
+                />
+                <button
+                  type="button"
+                  onclick="clearWelcomeImage()"
+                  class="px-3 py-1.5 text-xs rounded border border-white/15 text-dcMuted hover:text-dcText hover:bg-white/5 cursor-pointer"
+                >
+                  清除大圖
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="bg-dcCard border border-white/10 rounded-lg p-5 space-y-4">
+          <!-- 離開訊息設定 -->
+          <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-semibold">離開訊息設定</h2>
               <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
@@ -226,8 +350,8 @@
                   離開訊息內容
                 </label>
                 <div class="flex flex-wrap gap-1.5">
-                  <button type="button" onclick="insertVar('leaveMessage', '{user}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText">{user}</button>
-                  <button type="button" onclick="insertVar('leaveMessage', '{server}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText">{server}</button>
+                  <button type="button" onclick="insertVar('leaveMessage', '{user}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText cursor-pointer">{user}</button>
+                  <button type="button" onclick="insertVar('leaveMessage', '{server}')" class="px-2 py-0.5 text-xs rounded bg-white/10 hover:bg-white/20 text-dcText cursor-pointer">{server}</button>
                 </div>
               </div>
               <textarea
@@ -243,7 +367,7 @@
             <button
               type="button"
               onclick="saveGreetingConfig()"
-              class="bg-dcBlurple hover:bg-dcBlurpleHover text-white font-medium px-4 py-2 rounded text-sm transition"
+              class="bg-dcBlurple hover:bg-dcBlurpleHover text-white font-medium px-4 py-2 rounded text-sm transition cursor-pointer"
             >
               儲存設定並產生 JSON
             </button>
@@ -251,18 +375,35 @@
           </div>
         </div>
 
+        <!-- 右側即時預覽與 JSON -->
         <div class="space-y-6">
-          <div class="bg-dcCard border border-white/10 rounded-lg p-5 space-y-4">
-            <h2 class="text-base font-semibold">Discord 訊息即時預覽</h2>
+          <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-4">
+            <h2 class="text-base font-semibold">歡迎訊息 UI 預覽</h2>
 
-            <div class="bg-dcInput border border-white/10 rounded p-3.5 space-y-1">
-              <p class="text-xs text-dcMuted">
-                歡迎預覽<span id="welcomeStatusBadge"></span>：
-              </p>
-              <p id="welcomePreview" class="text-sm break-words"></p>
+            <!-- 歡迎 UI：上方文字「歡迎」＋下方大圖 -->
+            <div class="bg-dcInput border border-white/10 rounded-xl overflow-hidden">
+              <div class="p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-lg font-bold tracking-wide text-dcText">歡迎</span>
+                  <span id="welcomeStatusBadge" class="text-xs text-dcMuted"></span>
+                </div>
+                <p id="welcomePreview" class="text-sm text-dcText/90 break-words leading-relaxed"></p>
+              </div>
+
+              <div class="border-t border-white/10 bg-black p-3">
+                <img
+                  id="welcomeBannerPreview"
+                  src="./shiro.webp"
+                  alt="歡迎大圖"
+                  class="w-full max-h-72 object-cover rounded-lg border border-white/10"
+                />
+                <p id="welcomeBannerName" class="text-[11px] text-dcMuted mt-2">
+                  目前使用預設大圖（可從左側上傳自己的圖片）
+                </p>
+              </div>
             </div>
 
-            <div class="bg-dcInput border border-white/10 rounded p-3.5 space-y-1">
+            <div class="bg-dcInput border border-white/10 rounded-xl p-4 space-y-1">
               <p class="text-xs text-dcMuted">
                 離開預覽<span id="leaveStatusBadge"></span>：
               </p>
@@ -270,17 +411,17 @@
             </div>
           </div>
 
-          <div class="bg-dcCard border border-white/10 rounded-lg p-5 space-y-3">
-            <h2 class="text-base font-semibold">未來接 Python Bot 的資料格式（JSON）</h2>
+          <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-3">
+            <h2 class="text-base font-semibold">設定資料格式（JSON）</h2>
             <pre id="jsonOutput" class="bg-dcInput border border-white/10 rounded p-3.5 text-xs text-sky-300 overflow-x-auto"></pre>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- 分頁 2：Bug 回報表單 -->
-      <section id="panelBug" class="hidden max-w-2xl">
-        <div class="bg-dcCard border border-white/10 rounded-lg p-5 space-y-4">
-          <h2 class="text-base font-semibold">Bug 回報表單</h2>
+      <!-- 分頁 2：BUG 回報 -->
+      <div id="panelBug" class="hidden max-w-2xl">
+        <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-4">
+          <h2 class="text-base font-semibold">BUG 回報</h2>
 
           <div>
             <label for="bugCategory" class="block text-xs uppercase tracking-wider text-dcMuted mb-1.5">
@@ -293,7 +434,8 @@
               <option value="指令無反應">指令無反應</option>
               <option value="歡迎/離開訊息異常">歡迎/離開訊息異常</option>
               <option value="權限錯誤">權限錯誤</option>
-              <option value="功能建議">功能建議</option>
+              <option value="音樂/語音功能異常">音樂/語音功能異常</option>
+              <option value="AI 聊天異常">AI 聊天異常</option>
             </select>
           </div>
 
@@ -304,7 +446,7 @@
             <input
               id="bugCommand"
               type="text"
-              placeholder="例如：/welcome 或新成員加入時"
+              placeholder="例如：/setting、/mu set、/ai set 或新成員加入時"
               class="w-full bg-dcInput text-dcText rounded px-3 py-2 text-sm border border-white/10 focus:outline-none focus:border-dcBlurple"
             />
           </div>
@@ -337,46 +479,81 @@
             <button
               type="button"
               onclick="submitBug()"
-              class="bg-dcBlurple hover:bg-dcBlurpleHover text-white font-medium px-4 py-2 rounded text-sm transition"
+              class="bg-dcBlurple hover:bg-dcBlurpleHover text-white font-medium px-4 py-2 rounded text-sm transition cursor-pointer"
             >
-              送出回報
+              送出 BUG 回報
             </button>
             <span id="bugStatus" class="text-sm text-emerald-400"></span>
           </div>
 
           <pre id="bugJsonPreview" class="hidden bg-dcInput border border-white/10 rounded p-3 text-xs text-sky-300 overflow-x-auto"></pre>
         </div>
-      </section>
+      </div>
     </main>
-  </div>
+  </section>
 
   <script>
-    // 未來接上 FastAPI 後端時，把 API_BASE 改成你的後端網址，例如 'https://api.example.com'
+    // 未來接上後端 API 時填入網址，例如 'https://api.example.com'
     const API_BASE = '';
-    const STORAGE_KEY = 'shiro_bot_greetings_config_v1';
-    const MOCK_AUTH_KEY = 'shiro_bot_mock_logged_in_v1';
+    const CLIENT_ID_STORAGE_KEY = 'shiro_bot_client_id_v1';
+    const CONFIG_STORAGE_PREFIX = 'shiro_bot_guild_cfg_v1_';
+    const MOCK_AUTH_KEY = 'shiro_bot_mock_auth_v1';
+
+    // 範例管理員伺服器清單（登入後會依伺服器權限篩選 owner 或 ADMINISTRATOR = 0x8）
+    const MOCK_GUILDS = [
+      { id: '100000000000000001', name: '範例伺服器 A（測試群）', owner: true, permissions: '8', bot_joined: true },
+      { id: '100000000000000002', name: '範例伺服器 B（社群群）', owner: false, permissions: '8', bot_joined: false },
+      { id: '100000000000000003', name: '一般成員群（無管理員權限）', owner: false, permissions: '0', bot_joined: true }
+    ];
 
     let currentUser = null;
+    let adminGuilds = [];
+    let selectedGuild = null;
+    let uploadedWelcomeImage = {
+      name: '',
+      dataUrl: ''
+    };
 
-    function setAuthView(user) {
-      currentUser = user;
-      const isLoggedIn = Boolean(user);
+    function hasAdminPermission(guild) {
+      if (!guild) return false;
+      if (guild.owner) return true;
+      try {
+        const perm = BigInt(guild.permissions || '0');
+        return (perm & 0x8n) === 0x8n;
+      } catch {
+        return false;
+      }
+    }
 
-      document.getElementById('loginScreen').classList.toggle('hidden', isLoggedIn);
-      document.getElementById('loginScreen').classList.toggle('flex', !isLoggedIn);
+    function showView(viewId) {
+      ['landingView', 'loginView', 'guildsView', 'panelView'].forEach(id => {
+        const el = document.getElementById(id);
+        const isTarget = id === viewId;
+        el.classList.toggle('hidden', !isTarget);
+        if (id === 'loginView') {
+          el.classList.toggle('flex', isTarget);
+        } else if (id === 'panelView') {
+          el.classList.toggle('flex', isTarget);
+        }
+      });
 
-      document.getElementById('dashboardShell').classList.toggle('hidden', !isLoggedIn);
-      document.getElementById('dashboardShell').classList.toggle('flex', isLoggedIn);
-
+      const isLoggedIn = Boolean(currentUser);
+      document.getElementById('navStartBtn').classList.toggle('hidden', isLoggedIn);
       const userBar = document.getElementById('userBar');
       userBar.classList.toggle('hidden', !isLoggedIn);
       userBar.classList.toggle('flex', isLoggedIn);
+    }
 
-      if (isLoggedIn) {
-        document.getElementById('userName').textContent = user.global_name || user.username || 'Discord 使用者';
-        if (user.avatar_url) {
-          document.getElementById('userAvatar').src = user.avatar_url;
-        }
+    function goLanding() {
+      showView('landingView');
+    }
+
+    function clickStartSetup() {
+      if (currentUser) {
+        renderAdminGuilds();
+        showView('guildsView');
+      } else {
+        showView('loginView');
       }
     }
 
@@ -385,79 +562,175 @@
         window.location.href = `${API_BASE}/auth/discord/login`;
         return;
       }
-      alert('尚未接上後端（API_BASE 為空）。你可以先點下方「前端原型預覽：模擬已登入 Discord 帳號」測試控制面板畫面！');
+      alert('尚未接上後端（API_BASE 為空）。你可以點下方「前端原型預覽：模擬已登入 Discord」直接測試管理員伺服器清單！');
     }
 
-    function previewAsMockUser() {
+    function applyLoggedInUser(user, guilds) {
+      currentUser = user;
+      document.getElementById('userName').textContent = user.global_name || user.username || 'Discord 使用者';
+      if (user.avatar_url) {
+        document.getElementById('userAvatar').src = user.avatar_url;
+      }
+      adminGuilds = (guilds || []).filter(hasAdminPermission);
+      renderAdminGuilds();
+      showView('guildsView');
+    }
+
+    function mockDiscordLogin() {
       sessionStorage.setItem(MOCK_AUTH_KEY, '1');
-      setAuthView({
-        id: '900000000000000001',
-        username: 'shiro_user',
-        global_name: '測試玩家（模擬登入）',
-        avatar_url: './shiro.webp'
-      });
+      applyLoggedInUser(
+        {
+          id: '1117027898486968360',
+          username: 'shiro_admin',
+          global_name: '白（管理員）',
+          avatar_url: './shiro.webp'
+        },
+        MOCK_GUILDS
+      );
     }
 
     async function logoutUser() {
       sessionStorage.removeItem(MOCK_AUTH_KEY);
       if (API_BASE) {
         try {
-          await fetch(`${API_BASE}/api/logout`, {
-            method: 'POST',
-            credentials: 'include'
-          });
+          await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' });
         } catch (e) {
-          console.error('登出請求失敗:', e);
+          console.error('登出失敗:', e);
         }
       }
-      setAuthView(null);
+      currentUser = null;
+      selectedGuild = null;
+      showView('landingView');
     }
 
-    async function checkSession() {
-      if (API_BASE) {
-        try {
-          const res = await fetch(`${API_BASE}/api/me`, {
-            credentials: 'include'
-          });
-          if (res.ok) {
-            const data = await res.json();
-            setAuthView(data.user || data);
-            return;
-          }
-        } catch (e) {
-          console.error('驗證登入狀態失敗:', e);
-        }
-        setAuthView(null);
+    function getBotInviteUrl(guildId = '') {
+      const clientId = document.getElementById('botClientIdInput').value.trim();
+      if (!clientId) return '';
+      const params = new URLSearchParams({
+        client_id: clientId,
+        scope: 'bot applications.commands',
+        permissions: '8'
+      });
+      if (guildId) {
+        params.set('guild_id', guildId);
+        params.set('disable_guild_select', 'true');
+      }
+      return `https://discord.com/oauth2/authorize?${params.toString()}`;
+    }
+
+    function openDirectInviteModal() {
+      const savedId = localStorage.getItem(CLIENT_ID_STORAGE_KEY) || '';
+      const inputId = prompt('請輸入你的 Discord Bot Application (Client) ID：', savedId);
+      if (inputId === null) return;
+      const cleanId = inputId.trim();
+      localStorage.setItem(CLIENT_ID_STORAGE_KEY, cleanId);
+      document.getElementById('botClientIdInput').value = cleanId;
+      const url = getBotInviteUrl();
+      if (!url) {
+        alert('請先輸入有效的 Bot Client ID。');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function saveBotClientId() {
+      localStorage.setItem(CLIENT_ID_STORAGE_KEY, document.getElementById('botClientIdInput').value.trim());
+      renderAdminGuilds();
+    }
+
+    function inviteBotToGuild(guildId) {
+      const url = getBotInviteUrl(guildId);
+      if (!url) {
+        const inputId = prompt('尚未填入 Bot Client ID，請輸入你的 Application ID：', '');
+        if (!inputId || !inputId.trim()) return;
+        document.getElementById('botClientIdInput').value = inputId.trim();
+        localStorage.setItem(CLIENT_ID_STORAGE_KEY, inputId.trim());
+        window.open(getBotInviteUrl(guildId), '_blank', 'noopener,noreferrer');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderAdminGuilds() {
+      const grid = document.getElementById('adminGuildsGrid');
+      if (!adminGuilds.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-dcCard border border-white/10 rounded-xl p-6 text-center text-sm text-dcMuted">
+            找不到你擁有管理員權限的伺服器。
+          </div>
+        `;
         return;
       }
 
-      if (sessionStorage.getItem(MOCK_AUTH_KEY) === '1') {
-        setAuthView({
-          id: '900000000000000001',
-          username: 'shiro_user',
-          global_name: '測試玩家（模擬登入）',
-          avatar_url: './shiro.webp'
-        });
-      } else {
-        setAuthView(null);
-      }
+      grid.innerHTML = adminGuilds.map(g => {
+        const roleTag = g.owner ? '伺服器擁有者' : '管理員';
+        const botTag = g.bot_joined
+          ? '<span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Bot 已在群內</span>'
+          : '<span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">尚未加入 Bot</span>';
+
+        return `
+          <div class="bg-dcCard border border-white/10 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 text-dcMuted border border-white/10">${roleTag}</span>
+                ${botTag}
+              </div>
+              <h3 class="text-base font-bold text-dcText">${g.name}</h3>
+              <p class="text-xs text-dcMuted font-mono">ID: ${g.id}</p>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-white/10">
+              <button
+                type="button"
+                onclick="inviteBotToGuild('${g.id}')"
+                class="flex-1 px-3 py-2 text-xs font-medium rounded bg-dcInput hover:bg-white/10 text-dcText border border-white/15 transition cursor-pointer"
+              >
+                邀請 BOT
+              </button>
+              <button
+                type="button"
+                onclick="openGuildPanel('${g.id}')"
+                class="flex-1 px-3 py-2 text-xs font-medium rounded bg-dcBlurple hover:bg-dcBlurpleHover text-white transition cursor-pointer"
+              >
+                進入設定
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGuildPanel(guildId) {
+      const guild = adminGuilds.find(g => g.id === guildId);
+      if (!guild) return;
+      selectedGuild = guild;
+      document.getElementById('activeGuildName').textContent = guild.name;
+      loadGuildConfig(guild.id);
+      renderAll();
+      showView('panelView');
+    }
+
+    function goGuildsList() {
+      renderAdminGuilds();
+      showView('guildsView');
     }
 
     function switchTab(tab) {
       const isGreetings = tab === 'greetings';
       document.getElementById('panelGreetings').classList.toggle('hidden', !isGreetings);
+      document.getElementById('panelGreetings').classList.toggle('grid', isGreetings);
       document.getElementById('panelBug').classList.toggle('hidden', isGreetings);
 
       const tabGreetings = document.getElementById('tabGreetings');
       const tabBug = document.getElementById('tabBug');
 
       tabGreetings.className = isGreetings
-        ? 'w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 bg-white/10 text-dcText'
-        : 'w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 text-dcMuted hover:bg-white/5 hover:text-dcText';
+        ? 'w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 bg-white/10 text-dcText cursor-pointer'
+        : 'w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 text-dcMuted hover:bg-white/5 hover:text-dcText cursor-pointer';
 
       tabBug.className = !isGreetings
-        ? 'w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 bg-white/10 text-dcText'
-        : 'w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 text-dcMuted hover:bg-white/5 hover:text-dcText';
+        ? 'w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 bg-white/10 text-dcText cursor-pointer'
+        : 'w-full text-left px-3 py-2.5 rounded font-medium text-sm flex items-center gap-2.5 text-dcMuted hover:bg-white/5 hover:text-dcText cursor-pointer';
     }
 
     function insertVar(textareaId, token) {
@@ -470,13 +743,37 @@
       renderAll();
     }
 
+    function handleWelcomeImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedWelcomeImage = {
+          name: file.name,
+          dataUrl: String(reader.result || '')
+        };
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearWelcomeImage() {
+      uploadedWelcomeImage = { name: '', dataUrl: '' };
+      document.getElementById('welcomeBannerInput').value = '';
+      renderAll();
+    }
+
     function getPayload() {
       return {
-        guild_id: document.getElementById('guildSelect').value,
+        guild_id: selectedGuild ? selectedGuild.id : '100000000000000001',
+        guild_name: selectedGuild ? selectedGuild.name : '範例伺服器',
         welcome: {
           enabled: document.getElementById('welcomeEnabled').checked,
           channel_id: document.getElementById('welcomeChannel').value,
-          message: document.getElementById('welcomeMessage').value
+          header_text: '歡迎',
+          message: document.getElementById('welcomeMessage').value,
+          banner_image_name: uploadedWelcomeImage.name || 'default_shiro.webp',
+          banner_image_data_url: uploadedWelcomeImage.dataUrl || ''
         },
         leave: {
           enabled: document.getElementById('leaveEnabled').checked,
@@ -494,45 +791,88 @@
     }
 
     function renderAll() {
-      const guildSelect = document.getElementById('guildSelect');
-      const guildName = guildSelect.options[guildSelect.selectedIndex].text;
-
+      const guildName = selectedGuild ? selectedGuild.name : '範例伺服器';
       const welcomeEnabled = document.getElementById('welcomeEnabled').checked;
       const leaveEnabled = document.getElementById('leaveEnabled').checked;
 
-      const welcomeRaw = document.getElementById('welcomeMessage').value;
-      const leaveRaw = document.getElementById('leaveMessage').value;
-
-      document.getElementById('welcomeStatusBadge').textContent = welcomeEnabled ? '（已啟用）' : '（已停用時不會發送）';
+      document.getElementById('welcomeStatusBadge').textContent = welcomeEnabled ? '已啟用' : '已停用';
       document.getElementById('leaveStatusBadge').textContent = leaveEnabled ? '（已啟用）' : '（已停用時不會發送）';
 
-      document.getElementById('welcomePreview').textContent = formatPreviewText(welcomeRaw, guildName);
-      document.getElementById('leavePreview').textContent = formatPreviewText(leaveRaw, guildName);
+      document.getElementById('welcomePreview').textContent = formatPreviewText(
+        document.getElementById('welcomeMessage').value,
+        guildName
+      );
+      document.getElementById('leavePreview').textContent = formatPreviewText(
+        document.getElementById('leaveMessage').value,
+        guildName
+      );
 
-      document.getElementById('jsonOutput').textContent = JSON.stringify(getPayload(), null, 2);
+      const bannerImg = document.getElementById('welcomeBannerPreview');
+      const bannerLabel = document.getElementById('welcomeBannerName');
+      if (uploadedWelcomeImage.dataUrl) {
+        bannerImg.src = uploadedWelcomeImage.dataUrl;
+        bannerLabel.textContent = `已上傳大圖：${uploadedWelcomeImage.name}`;
+      } else {
+        bannerImg.src = './shiro.webp';
+        bannerLabel.textContent = '目前使用預設大圖（可從左側上傳自己的圖片）';
+      }
+
+      const payload = getPayload();
+      const displayPayload = {
+        ...payload,
+        welcome: {
+          ...payload.welcome,
+          banner_image_data_url: payload.welcome.banner_image_data_url
+            ? `[Base64 圖片資料，長度 ${payload.welcome.banner_image_data_url.length} 字元]`
+            : ''
+        }
+      };
+      document.getElementById('jsonOutput').textContent = JSON.stringify(displayPayload, null, 2);
     }
 
     function saveGreetingConfig() {
       const payload = getPayload();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      const status = document.getElementById('saveStatus');
-      status.textContent = '已儲存至本機瀏覽器並更新 JSON';
+      const key = CONFIG_STORAGE_PREFIX + payload.guild_id;
+      try {
+        localStorage.setItem(key, JSON.stringify(payload));
+        document.getElementById('saveStatus').textContent = '已儲存此伺服器設定';
+      } catch {
+        const litePayload = {
+          ...payload,
+          welcome: { ...payload.welcome, banner_image_data_url: '' }
+        };
+        localStorage.setItem(key, JSON.stringify(litePayload));
+        document.getElementById('saveStatus').textContent = '圖片較大，已儲存文字設定與大圖預覽';
+      }
       setTimeout(() => {
-        status.textContent = '';
+        document.getElementById('saveStatus').textContent = '';
       }, 2500);
       renderAll();
     }
 
-    function loadGreetingConfig() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) return;
+    function loadGuildConfig(guildId) {
+      const raw = localStorage.getItem(CONFIG_STORAGE_PREFIX + guildId);
+      uploadedWelcomeImage = { name: '', dataUrl: '' };
+      document.getElementById('welcomeEnabled').checked = true;
+      document.getElementById('welcomeChannel').value = '200000000000000001';
+      document.getElementById('welcomeMessage').value = '歡迎 {user} 加入 {server}！你是第 {member_count} 位成員。';
+      document.getElementById('leaveEnabled').checked = true;
+      document.getElementById('leaveChannel').value = '200000000000000004';
+      document.getElementById('leaveMessage').value = '{user} 離開了 {server}。';
+
+      if (!raw) return;
       try {
-        const data = JSON.parse(saved);
-        if (data.guild_id) document.getElementById('guildSelect').value = data.guild_id;
+        const data = JSON.parse(raw);
         if (data.welcome) {
           document.getElementById('welcomeEnabled').checked = Boolean(data.welcome.enabled);
           if (data.welcome.channel_id) document.getElementById('welcomeChannel').value = data.welcome.channel_id;
           if (typeof data.welcome.message === 'string') document.getElementById('welcomeMessage').value = data.welcome.message;
+          if (data.welcome.banner_image_data_url) {
+            uploadedWelcomeImage = {
+              name: data.welcome.banner_image_name || 'uploaded_image',
+              dataUrl: data.welcome.banner_image_data_url
+            };
+          }
         }
         if (data.leave) {
           document.getElementById('leaveEnabled').checked = Boolean(data.leave.enabled);
@@ -540,7 +880,7 @@
           if (typeof data.leave.message === 'string') document.getElementById('leaveMessage').value = data.leave.message;
         }
       } catch (e) {
-        console.error('讀取設定失敗:', e);
+        console.error('載入伺服器設定失敗:', e);
       }
     }
 
@@ -556,7 +896,8 @@
       }
 
       const bugData = {
-        guild_id: document.getElementById('guildSelect').value,
+        guild_id: selectedGuild ? selectedGuild.id : null,
+        guild_name: selectedGuild ? selectedGuild.name : null,
         reporter: currentUser ? (currentUser.username || currentUser.global_name) : null,
         category: document.getElementById('bugCategory').value,
         command_or_feature: document.getElementById('bugCommand').value.trim(),
@@ -566,14 +907,18 @@
       };
 
       status.className = 'text-sm text-emerald-400';
-      status.textContent = '已產生回報資料（原型階段尚未送出至後端）';
+      status.textContent = '已產生 BUG 回報 JSON';
       pre.classList.remove('hidden');
       pre.textContent = JSON.stringify(bugData, null, 2);
     }
 
-    loadGreetingConfig();
-    renderAll();
-    checkSession();
+    // 初始化
+    document.getElementById('botClientIdInput').value = localStorage.getItem(CLIENT_ID_STORAGE_KEY) || '';
+    if (sessionStorage.getItem(MOCK_AUTH_KEY) === '1') {
+      mockDiscordLogin();
+    } else {
+      showView('landingView');
+    }
   </script>
 </body>
 </html>
