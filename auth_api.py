@@ -31,7 +31,10 @@ FRONTEND_HOME_URL = os.environ.get(
     "FRONTEND_URL",
     os.environ.get("FRONTEND_HOME_URL", "https://ggbondowo.github.io/Discord-Web/"),
 ).strip()
-FRONTEND_HOME_URL_BASE = FRONTEND_HOME_URL if FRONTEND_HOME_URL.endswith("/") else f"{FRONTEND_HOME_URL}/"
+if not FRONTEND_HOME_URL.endswith("/"):
+    FRONTEND_HOME_URL_BASE = FRONTEND_HOME_URL
+else:
+    FRONTEND_HOME_URL_BASE = FRONTEND_HOME_URL
 
 FRONTEND_SETTINGS_URL = os.environ.get(
     "FRONTEND_SETTINGS_URL",
@@ -350,6 +353,7 @@ def guild_channels_endpoint(guild_id: str):
     for ch in data:
         if not isinstance(ch, dict):
             continue
+        # type 0 = GUILD_TEXT, type 5 = GUILD_ANNOUNCEMENT
         if ch.get("type") in (0, 5):
             text_channels.append({
                 "id": str(ch.get("id", "")),

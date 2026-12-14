@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shiro Bot Control Panel</title>
+  <title>Shiro Bot 控制面板</title>
   <style>
     :root {
       color-scheme: dark;
@@ -15,8 +15,6 @@
       --accent: #5865f2;
       --accent-hover: #4752c4;
       --danger: #ed4245;
-      --warn: #f0b232;
-      --ok: #23a55a;
     }
 
     * {
@@ -33,7 +31,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
@@ -59,8 +57,8 @@
     }
 
     .avatar {
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       object-fit: cover;
       background: #222631;
@@ -68,38 +66,7 @@
 
     .muted {
       color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .save-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: #101318;
-      color: var(--muted);
-    }
-
-    .save-pill.unsaved {
-      border-color: rgba(240, 178, 50, 0.55);
-      background: rgba(240, 178, 50, 0.14);
-      color: #ffd77a;
-    }
-
-    .save-pill.saved {
-      border-color: rgba(35, 165, 90, 0.55);
-      background: rgba(35, 165, 90, 0.14);
-      color: #7ee2a8;
-    }
-
-    .save-pill.saving {
-      border-color: rgba(88, 101, 242, 0.55);
-      background: rgba(88, 101, 242, 0.14);
-      color: #c7ceff;
+      font-size: 0.92rem;
     }
 
     .status-banner {
@@ -126,91 +93,50 @@
       color: #c7ceff;
     }
 
-    .status-banner.warn {
-      display: block;
-      border-color: rgba(240, 178, 50, 0.55);
-      background: rgba(240, 178, 50, 0.14);
-      color: #ffd77a;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 20px;
-    }
-
-    .card {
+    .hero-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-    }
-
-    .card-header {
+      border-radius: 14px;
+      padding: 28px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      gap: 24px;
     }
 
-    .card-header h2 {
-      margin: 0;
-      font-size: 1.1rem;
+    .hero-info {
+      max-width: 560px;
     }
 
-    label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.9rem;
-      color: var(--muted);
+    .hero-info h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.5rem;
     }
 
-    select,
-    textarea,
-    input[type="text"],
-    button {
-      width: 100%;
-      border-radius: 8px;
+    .hero-logo {
+      width: 112px;
+      height: 112px;
+      border-radius: 16px;
+      object-fit: cover;
       border: 1px solid var(--border);
       background: #101318;
-      color: var(--text);
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-
-    select:focus,
-    textarea:focus,
-    input[type="text"]:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    textarea {
-      min-height: 84px;
-      resize: vertical;
-    }
-
-    .field {
-      margin-bottom: 14px;
     }
 
     button {
       cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
       background: var(--accent);
-      border-color: var(--accent);
+      color: #fff;
+      padding: 10px 18px;
+      font-size: 0.95rem;
       font-weight: 600;
-      width: auto;
-      padding: 9px 16px;
+      font-family: inherit;
     }
 
     button:hover:not(:disabled) {
       background: var(--accent-hover);
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
     }
 
     button.secondary {
@@ -222,28 +148,11 @@
       background: #2c3345;
     }
 
-    .preview-box {
-      background: #101318;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .preview-img {
-      width: 100%;
-      max-height: 220px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-top: 10px;
-      display: block;
-    }
-
     .actions {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-top: 16px;
+      margin-top: 18px;
     }
   </style>
 </head>
@@ -254,409 +163,50 @@
         <img id="userAvatar" class="avatar" src="" alt="Avatar" style="display:none;" />
         <div>
           <div id="userDisplay">尚未登入 Discord</div>
-          <div id="authSubtext" class="muted">請先登入以讀取管理伺服器與真實文字頻道</div>
+          <div id="authSubtext" class="muted">請先登入以進入伺服器歡迎與離開訊息設定</div>
         </div>
       </div>
 
       <div class="topbar-right">
-        <span id="saveStatusBadge" class="save-pill unsaved">尚未儲存</span>
-
-        <div style="min-width: 150px;">
-          <label id="langLabel" for="langSelect" style="margin-bottom: 4px;">內部語言（Language）</label>
-          <select id="langSelect">
-            <option value="zh-TW">繁體中文 (zh-TW)</option>
-            <option value="en-US">English (en-US)</option>
-            <option value="ja-JP">日本語 (ja-JP)</option>
-          </select>
-        </div>
-
-        <div style="min-width: 220px;">
-          <label id="guildLabel" for="guildSelect" style="margin-bottom: 4px;">選擇伺服器</label>
-          <select id="guildSelect">
-            <option value="">-- 請先登入或選擇伺服器 --</option>
-          </select>
-        </div>
-
-        <button id="reloadChannelsBtn" class="secondary" type="button">重新整理頻道</button>
         <button id="loginBtn" type="button">使用 Discord 登入</button>
+        <button id="goSettingsBtn" class="secondary" type="button">前往設定頁</button>
         <button id="logoutBtn" class="secondary" type="button" style="display:none;">登出</button>
       </div>
     </div>
 
     <div id="statusBanner" class="status-banner"></div>
 
-    <div class="grid">
-      <div>
-        <div class="card" style="margin-bottom: 20px;">
-          <div class="card-header">
-            <h2 id="welcomeTitle">歡迎訊息設定</h2>
-            <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text);">
-              <input id="welcomeEnabled" type="checkbox" checked style="width:auto;" />
-              <span id="welcomeEnabledLabel">啟用</span>
-            </label>
-          </div>
-
-          <div class="field">
-            <label id="welcomeChannelLabel" for="welcomeChannelSelect">發送頻道</label>
-            <select id="welcomeChannelSelect">
-              <option value="">-- 載入頻道中... --</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label id="welcomeHeaderLabel" for="welcomeHeader">標題文字</label>
-            <input id="welcomeHeader" type="text" value="歡迎" />
-          </div>
-
-          <div class="field">
-            <label id="welcomeMessageLabel" for="welcomeMessage">歡迎訊息內容</label>
-            <textarea id="welcomeMessage">歡迎 {user} 加入 {server}！你是第 {member_count} 位成員。</textarea>
-          </div>
-
-          <div class="field">
-            <label id="welcomeBannerLabel" for="welcomeBannerInput">歡迎大圖上傳（顯示於歡迎 UI 下方）</label>
-            <input id="welcomeBannerInput" type="file" accept="image/*" />
-          </div>
-
-          <button id="clearBannerBtn" class="secondary" type="button">清除大圖</button>
+    <section class="hero-card">
+      <div class="hero-info">
+        <h1>Shiro Bot 伺服器設定中心</h1>
+        <div class="muted">
+          登入 Discord 後將自動前往設定頁面，管理伺服器的歡迎訊息、離開訊息與頻道設定；若登入取消或失敗，會回到首頁。
         </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2 id="leaveTitle">離開訊息設定</h2>
-            <label style="display:flex;align-items:center;gap:6px;margin:0;color:var(--text);">
-              <input id="leaveEnabled" type="checkbox" checked style="width:auto;" />
-              <span id="leaveEnabledLabel">啟用</span>
-            </label>
-          </div>
-
-          <div class="field">
-            <label id="leaveChannelLabel" for="leaveChannelSelect">發送頻道</label>
-            <select id="leaveChannelSelect">
-              <option value="">-- 載入頻道中... --</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label id="leaveMessageLabel" for="leaveMessage">離開訊息內容</label>
-            <textarea id="leaveMessage">{user} 離開了 {server}。</textarea>
-          </div>
-
-          <div class="actions">
-            <button id="saveNowBtn" type="button">立即儲存並同步至 Bot</button>
-          </div>
+        <div class="actions">
+          <button id="heroLoginBtn" type="button">使用 Discord 登入並前往設定</button>
+          <button id="heroSettingsBtn" class="secondary" type="button">直接開啟設定頁</button>
         </div>
       </div>
-
-      <div>
-        <div class="card">
-          <div class="card-header">
-            <h2 id="previewTitle">歡迎訊息 UI 預覽</h2>
-            <span id="welcomeBadge" class="muted">已啟用</span>
-          </div>
-          <div class="preview-box">
-            <div id="previewHeader" style="font-weight:700;font-size:1.05rem;">歡迎</div>
-            <div id="previewWelcomeText" class="muted" style="margin-top:4px;">
-              歡迎 @新成員 加入伺服器！你是第 128 位成員。
-            </div>
-            <img
-              id="previewBannerImg"
-              class="preview-img"
-              src="https://placehold.co/640x240/1d2230/eef1f6?text=Shiro+Bot+Welcome+Banner"
-              alt="Welcome Banner Preview"
-            />
-          </div>
-          <div class="preview-box" style="margin-bottom:0;">
-            <div id="previewLeaveCaption" class="muted" style="margin-bottom:4px;">離開訊息預覽</div>
-            <div id="previewLeaveText">@新成員 離開了伺服器。</div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <img class="hero-logo" src="./shiro.webp" alt="Shiro Bot" onerror="this.style.display='none';" />
+    </section>
   </div>
 
   <script>
     const API_BASE = "https://discord-web-ag31.onrender.com";
-    const CONFIG_STORAGE_PREFIX = "shiro_bot_guild_cfg_v2_";
-    const LANG_STORAGE_KEY = "shiro_bot_lang_v1";
     const SETTINGS_PAGE_URL = "./welcome-leave-settings.html";
     const HOME_PAGE_URL = "./";
-
-    const I18N = {
-      "zh-TW": {
-        pageTitle: "Shiro Bot 控制面板",
-        notLoggedIn: "尚未登入 Discord",
-        authSubtextLoggedOut: "請先登入以讀取管理伺服器與真實文字頻道",
-        authSubtextLoggedIn: (id) => `已登入（ID: ${id}）`,
-        userFallback: "Discord 使用者",
-        langLabel: "內部語言（Language）",
-        guildLabel: "選擇伺服器",
-        guildPlaceholderLoggedOut: "-- 請先登入 Discord --",
-        guildPlaceholderLoggedIn: "-- 找不到可管理的伺服器 --",
-        guildSelectPrompt: "-- 請選擇伺服器 --",
-        botNotJoinedSuffix: "（機器人未加入）",
-        reloadChannels: "重新整理頻道",
-        login: "使用 Discord 登入",
-        logout: "登出",
-        unsaved: "尚未儲存",
-        saving: "同步至 Bot 中...",
-        saved: "已儲存並更新至 Bot",
-        welcomeTitle: "歡迎訊息設定",
-        leaveTitle: "離開訊息設定",
-        enabled: "啟用",
-        disabled: "已停用",
-        channelLabel: "發送頻道",
-        channelLoading: "-- 正在從 Discord 載入文字頻道... --",
-        noChannels: "-- 此伺服器無可用文字頻道 --",
-        welcomeHeaderLabel: "標題文字",
-        welcomeMessageLabel: "歡迎訊息內容",
-        welcomeBannerLabel: "歡迎大圖上傳（顯示於歡迎 UI 下方）",
-        clearBanner: "清除大圖",
-        leaveMessageLabel: "離開訊息內容",
-        saveNow: "立即儲存並同步至 Bot",
-        previewTitle: "歡迎訊息 UI 預覽",
-        previewLeaveCaption: "離開訊息預覽",
-        defaultWelcomeHeader: "歡迎",
-        defaultWelcomeMessage: "歡迎 {user} 加入 {server}！你是第 {member_count} 位成員。",
-        defaultLeaveMessage: "{user} 離開了 {server}。",
-        sampleUser: "@新成員",
-        sampleServer: "伺服器",
-        checkingSession: "正在檢查 Discord 登入狀態...",
-        loadingChannels: "正在載入 Discord 伺服器文字頻道...",
-        channelsLoaded: (count) => `已載入 ${count} 個文字頻道。`,
-        channelLoadFailed: (msg) => `載入文字頻道失敗：${msg}`,
-        backendConnectFailed: (base, msg) => `無法連線至後端 API（${base}）：${msg}`,
-        unsavedWarning: "設定已變更但尚未儲存，調整後將自動同步，若失敗請點擊「立即儲存並同步至 Bot」。",
-        selectGuildFirst: "尚未選擇伺服器，設定已暫存於本機；選擇伺服器後將同步至 Bot。",
-        syncedToBot: (name) => `已將伺服器「${name}」的設定儲存並同步至 Bot。`,
-        savedLocalOnly: (name, reason) => `已儲存伺服器「${name}」至本機，但同步 Bot API 尚未完成（${reason}）。`,
-      },
-      "en-US": {
-        pageTitle: "Shiro Bot Control Panel",
-        notLoggedIn: "Not logged in to Discord",
-        authSubtextLoggedOut: "Sign in to load managed servers and real text channels",
-        authSubtextLoggedIn: (id) => `Signed in (ID: ${id})`,
-        userFallback: "Discord User",
-        langLabel: "Internal Language",
-        guildLabel: "Select Server",
-        guildPlaceholderLoggedOut: "-- Please sign in to Discord --",
-        guildPlaceholderLoggedIn: "-- No manageable servers found --",
-        guildSelectPrompt: "-- Select a server --",
-        botNotJoinedSuffix: " (Bot not in server)",
-        reloadChannels: "Reload Channels",
-        login: "Login with Discord",
-        logout: "Logout",
-        unsaved: "Unsaved",
-        saving: "Syncing to Bot...",
-        saved: "Saved & Synced to Bot",
-        welcomeTitle: "Welcome Message Settings",
-        leaveTitle: "Leave Message Settings",
-        enabled: "Enabled",
-        disabled: "Disabled",
-        channelLabel: "Target Channel",
-        channelLoading: "-- Loading text channels from Discord... --",
-        noChannels: "-- No text channels available --",
-        welcomeHeaderLabel: "Header Text",
-        welcomeMessageLabel: "Welcome Message",
-        welcomeBannerLabel: "Welcome Banner Upload (shown below welcome UI)",
-        clearBanner: "Clear Banner",
-        leaveMessageLabel: "Leave Message",
-        saveNow: "Save & Sync to Bot",
-        previewTitle: "Welcome UI Preview",
-        previewLeaveCaption: "Leave Message Preview",
-        defaultWelcomeHeader: "Welcome",
-        defaultWelcomeMessage: "Welcome {user} to {server}! You are member #{member_count}.",
-        defaultLeaveMessage: "{user} left {server}.",
-        sampleUser: "@NewMember",
-        sampleServer: "Server",
-        checkingSession: "Checking Discord login status...",
-        loadingChannels: "Loading Discord text channels...",
-        channelsLoaded: (count) => `Loaded ${count} text channels.`,
-        channelLoadFailed: (msg) => `Failed to load channels: ${msg}`,
-        backendConnectFailed: (base, msg) => `Cannot reach backend API (${base}): ${msg}`,
-        unsavedWarning: "Changes are unsaved. Edits auto-sync on change; click 'Save & Sync to Bot' if retry is needed.",
-        selectGuildFirst: "No server selected yet. Saved locally; select a server to sync with Bot.",
-        syncedToBot: (name) => `Saved and synced settings for "${name}" to Bot.`,
-        savedLocalOnly: (name, reason) => `Saved "${name}" locally, but Bot sync API returned: ${reason}.`,
-      },
-      "ja-JP": {
-        pageTitle: "Shiro Bot コントロールパネル",
-        notLoggedIn: "Discord に未ログイン",
-        authSubtextLoggedOut: "ログインして管理サーバーとテキストチャンネルを取得してください",
-        authSubtextLoggedIn: (id) => `ログイン中（ID: ${id}）`,
-        userFallback: "Discord ユーザー",
-        langLabel: "内部言語（Language）",
-        guildLabel: "サーバー選択",
-        guildPlaceholderLoggedOut: "-- Discord にログインしてください --",
-        guildPlaceholderLoggedIn: "-- 管理可能なサーバーが見つかりません --",
-        guildSelectPrompt: "-- サーバーを選択 --",
-        botNotJoinedSuffix: "（Bot 未参加）",
-        reloadChannels: "チャンネル更新",
-        login: "Discord でログイン",
-        logout: "ログアウト",
-        unsaved: "未保存",
-        saving: "Bot へ同期中...",
-        saved: "保存＆Bot 同期済み",
-        welcomeTitle: "ウェルカムメッセージ設定",
-        leaveTitle: "退出メッセージ設定",
-        enabled: "有効",
-        disabled: "無効",
-        channelLabel: "送信チャンネル",
-        channelLoading: "-- Discord からチャンネルを読み込み中... --",
-        noChannels: "-- 利用可能なテキストチャンネルがありません --",
-        welcomeHeaderLabel: "見出しテキスト",
-        welcomeMessageLabel: "ウェルカムメッセージ内容",
-        welcomeBannerLabel: "ウェルカム画像アップロード（UI 下部に表示）",
-        clearBanner: "画像を削除",
-        leaveMessageLabel: "退出メッセージ内容",
-        saveNow: "今すぐ保存して Bot に同期",
-        previewTitle: "ウェルカム UI プレビュー",
-        previewLeaveCaption: "退出メッセージプレビュー",
-        defaultWelcomeHeader: "ようこそ",
-        defaultWelcomeMessage: "{user} さん、{server} へようこそ！{member_count} 人目のメンバーです。",
-        defaultLeaveMessage: "{user} さんが {server} から退出しました。",
-        sampleUser: "@新規メンバー",
-        sampleServer: "サーバー",
-        checkingSession: "Discord ログイン状態を確認中...",
-        loadingChannels: "Discord のテキストチャンネルを読み込み中...",
-        channelsLoaded: (count) => `${count} 件のテキストチャンネルを読み込みました。`,
-        channelLoadFailed: (msg) => `チャンネル読み込み失敗：${msg}`,
-        backendConnectFailed: (base, msg) => `バックエンド API（${base}）に接続できません：${msg}`,
-        unsavedWarning: "未保存の変更があります。変更時に自動同期されますが、再試行する場合は保存ボタンを押してください。",
-        selectGuildFirst: "サーバーが未選択のためローカルに一時保存しました。サーバー選択後に Bot へ同期されます。",
-        syncedToBot: (name) => `サーバー「${name}」の設定を保存し、Bot に同期しました。`,
-        savedLocalOnly: (name, reason) => `「${name}」をローカル保存しましたが、Bot 同期 API の応答：${reason}。`,
-      },
-    };
-
-    const state = {
-      lang: localStorage.getItem(LANG_STORAGE_KEY) || "zh-TW",
-      user: null,
-      guilds: [],
-      channels: [],
-      selectedGuildId: "",
-      bannerDataUrl: "",
-      bannerName: "default_shiro.webp",
-      saveState: "unsaved",
-      autoSaveTimer: null,
-      isApplyingForm: false,
-    };
 
     const el = {
       statusBanner: document.getElementById("statusBanner"),
       userAvatar: document.getElementById("userAvatar"),
       userDisplay: document.getElementById("userDisplay"),
       authSubtext: document.getElementById("authSubtext"),
-      saveStatusBadge: document.getElementById("saveStatusBadge"),
-      langSelect: document.getElementById("langSelect"),
-      langLabel: document.getElementById("langLabel"),
-      guildLabel: document.getElementById("guildLabel"),
-      guildSelect: document.getElementById("guildSelect"),
-      reloadChannelsBtn: document.getElementById("reloadChannelsBtn"),
       loginBtn: document.getElementById("loginBtn"),
+      heroLoginBtn: document.getElementById("heroLoginBtn"),
+      goSettingsBtn: document.getElementById("goSettingsBtn"),
+      heroSettingsBtn: document.getElementById("heroSettingsBtn"),
       logoutBtn: document.getElementById("logoutBtn"),
-      welcomeTitle: document.getElementById("welcomeTitle"),
-      leaveTitle: document.getElementById("leaveTitle"),
-      welcomeEnabled: document.getElementById("welcomeEnabled"),
-      welcomeEnabledLabel: document.getElementById("welcomeEnabledLabel"),
-      welcomeChannelLabel: document.getElementById("welcomeChannelLabel"),
-      welcomeChannelSelect: document.getElementById("welcomeChannelSelect"),
-      welcomeHeaderLabel: document.getElementById("welcomeHeaderLabel"),
-      welcomeHeader: document.getElementById("welcomeHeader"),
-      welcomeMessageLabel: document.getElementById("welcomeMessageLabel"),
-      welcomeMessage: document.getElementById("welcomeMessage"),
-      welcomeBannerLabel: document.getElementById("welcomeBannerLabel"),
-      welcomeBannerInput: document.getElementById("welcomeBannerInput"),
-      clearBannerBtn: document.getElementById("clearBannerBtn"),
-      leaveEnabled: document.getElementById("leaveEnabled"),
-      leaveEnabledLabel: document.getElementById("leaveEnabledLabel"),
-      leaveChannelLabel: document.getElementById("leaveChannelLabel"),
-      leaveChannelSelect: document.getElementById("leaveChannelSelect"),
-      leaveMessageLabel: document.getElementById("leaveMessageLabel"),
-      leaveMessage: document.getElementById("leaveMessage"),
-      saveNowBtn: document.getElementById("saveNowBtn"),
-      previewTitle: document.getElementById("previewTitle"),
-      welcomeBadge: document.getElementById("welcomeBadge"),
-      previewHeader: document.getElementById("previewHeader"),
-      previewWelcomeText: document.getElementById("previewWelcomeText"),
-      previewBannerImg: document.getElementById("previewBannerImg"),
-      previewLeaveCaption: document.getElementById("previewLeaveCaption"),
-      previewLeaveText: document.getElementById("previewLeaveText"),
     };
-
-    function t() {
-      return I18N[state.lang] || I18N["zh-TW"];
-    }
-
-    function setSaveBadge(mode) {
-      state.saveState = mode;
-      const dict = t();
-      el.saveStatusBadge.className = "save-pill";
-      if (mode === "saved") {
-        el.saveStatusBadge.classList.add("saved");
-        el.saveStatusBadge.textContent = dict.saved;
-      } else if (mode === "saving") {
-        el.saveStatusBadge.classList.add("saving");
-        el.saveStatusBadge.textContent = dict.saving;
-      } else {
-        el.saveStatusBadge.classList.add("unsaved");
-        el.saveStatusBadge.textContent = dict.unsaved;
-      }
-    }
-
-    function markUnsavedAndScheduleSync() {
-      if (state.isApplyingForm) return;
-      setSaveBadge("unsaved");
-      updatePreview();
-
-      if (state.autoSaveTimer) {
-        clearTimeout(state.autoSaveTimer);
-      }
-      state.autoSaveTimer = setTimeout(() => {
-        persistAndSyncToBot({ silentWhenNoGuild: true });
-      }, 650);
-    }
-
-    function applyLanguageUI() {
-      const dict = t();
-      document.title = dict.pageTitle;
-      document.documentElement.lang = state.lang;
-      el.langSelect.value = state.lang;
-
-      el.langLabel.textContent = dict.langLabel;
-      el.guildLabel.textContent = dict.guildLabel;
-      el.reloadChannelsBtn.textContent = dict.reloadChannels;
-      el.loginBtn.textContent = dict.login;
-      el.logoutBtn.textContent = dict.logout;
-
-      el.welcomeTitle.textContent = dict.welcomeTitle;
-      el.leaveTitle.textContent = dict.leaveTitle;
-      el.welcomeEnabledLabel.textContent = dict.enabled;
-      el.leaveEnabledLabel.textContent = dict.enabled;
-      el.welcomeChannelLabel.textContent = dict.channelLabel;
-      el.leaveChannelLabel.textContent = dict.channelLabel;
-      el.welcomeHeaderLabel.textContent = dict.welcomeHeaderLabel;
-      el.welcomeMessageLabel.textContent = dict.welcomeMessageLabel;
-      el.welcomeBannerLabel.textContent = dict.welcomeBannerLabel;
-      el.clearBannerBtn.textContent = dict.clearBanner;
-      el.leaveMessageLabel.textContent = dict.leaveMessageLabel;
-      el.saveNowBtn.textContent = dict.saveNow;
-      el.previewTitle.textContent = dict.previewTitle;
-      el.previewLeaveCaption.textContent = dict.previewLeaveCaption;
-
-      if (!state.user) {
-        el.userDisplay.textContent = dict.notLoggedIn;
-        el.authSubtext.textContent = dict.authSubtextLoggedOut;
-      } else {
-        el.userDisplay.textContent = state.user.global_name || state.user.username || dict.userFallback;
-        el.authSubtext.textContent = dict.authSubtextLoggedIn(state.user.id || "");
-      }
-
-      setSaveBadge(state.saveState);
-      renderGuildOptions();
-      renderChannelDropdowns(state.channels);
-      updatePreview();
-    }
 
     function showStatus(message, type = "info") {
       if (!message) {
@@ -668,395 +218,60 @@
       el.statusBanner.textContent = message;
     }
 
-    function handleAuthRedirectFlow(data) {
+    function goToLogin() {
+      window.location.href = `${API_BASE}/auth/discord/login`;
+    }
+
+    function goToSettings(user = null) {
+      const target = new URL(SETTINGS_PAGE_URL, window.location.href);
+      if (user && user.id) target.searchParams.set("user_id", String(user.id));
+      if (user && user.username) target.searchParams.set("username", String(user.username));
+      window.location.href = target.toString();
+    }
+
+    async function checkSession() {
       const params = new URLSearchParams(window.location.search);
       const loginError = params.get("login_error");
-      const authFlag = params.get("auth");
 
       if (loginError) {
         const cleanUrl = new URL(HOME_PAGE_URL, window.location.href);
         window.history.replaceState({}, "", cleanUrl.toString());
         showStatus(`Discord 登入失敗或已取消（${loginError}），已回到首頁。`, "error");
-        return false;
       }
 
-      const isLoggedIn = Boolean(data && data.user);
-      if (isLoggedIn && (authFlag === "success" || params.get("redirect") === "settings")) {
-        const target = new URL(SETTINGS_PAGE_URL, window.location.href);
-        if (data.user.id) target.searchParams.set("user_id", String(data.user.id));
-        if (data.user.username) target.searchParams.set("username", String(data.user.username));
-        target.searchParams.set("auth", "success");
-        window.location.href = target.toString();
-        return true;
-      }
-
-      if (authFlag === "success" && !isLoggedIn) {
-        window.location.href = HOME_PAGE_URL;
-        return true;
-      }
-
-      return false;
-    }
-
-    function getSelectedGuild() {
-      return state.guilds.find((g) => String(g.id) === String(state.selectedGuildId)) || null;
-    }
-
-    function renderGuildOptions() {
-      const dict = t();
-      const prev = state.selectedGuildId;
-      el.guildSelect.innerHTML = "";
-
-      if (!state.guilds.length) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = state.user ? dict.guildPlaceholderLoggedIn : dict.guildPlaceholderLoggedOut;
-        el.guildSelect.appendChild(opt);
-        return;
-      }
-
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent = dict.guildSelectPrompt;
-      el.guildSelect.appendChild(placeholder);
-
-      for (const guild of state.guilds) {
-        const opt = document.createElement("option");
-        opt.value = String(guild.id);
-        opt.textContent = guild.bot_joined ? guild.name : `${guild.name}${dict.botNotJoinedSuffix}`;
-        el.guildSelect.appendChild(opt);
-      }
-
-      if (prev && state.guilds.some((g) => String(g.id) === String(prev))) {
-        el.guildSelect.value = String(prev);
-      }
-    }
-
-    function renderChannelDropdowns(channels, preferredIds = {}) {
-      const dict = t();
-      const currentWelcome = preferredIds.welcomeChannelId ?? el.welcomeChannelSelect.value;
-      const currentLeave = preferredIds.leaveChannelId ?? el.leaveChannelSelect.value;
-
-      const targets = [
-        { select: el.welcomeChannelSelect, preferred: currentWelcome },
-        { select: el.leaveChannelSelect, preferred: currentLeave },
-      ];
-
-      for (const { select, preferred } of targets) {
-        const prevDisabled = select.disabled;
-        select.innerHTML = "";
-
-        if (!channels || channels.length === 0) {
-          const emptyOpt = document.createElement("option");
-          emptyOpt.value = "";
-          emptyOpt.textContent = dict.noChannels;
-          select.appendChild(emptyOpt);
-          select.disabled = prevDisabled;
-          continue;
-        }
-
-        for (const ch of channels) {
-          const option = document.createElement("option");
-          option.value = String(ch.id);
-          option.textContent = `# ${ch.name}`;
-          select.appendChild(option);
-        }
-
-        if (preferred && channels.some((c) => String(c.id) === String(preferred))) {
-          select.value = String(preferred);
-        } else {
-          select.selectedIndex = 0;
-        }
-        select.disabled = prevDisabled;
-      }
-    }
-
-    function setChannelLoadingState(isLoading) {
-      const dict = t();
-      el.reloadChannelsBtn.disabled = isLoading;
-      el.welcomeChannelSelect.disabled = isLoading;
-      el.leaveChannelSelect.disabled = isLoading;
-
-      if (isLoading) {
-        for (const select of [el.welcomeChannelSelect, el.leaveChannelSelect]) {
-          select.innerHTML = "";
-          const opt = document.createElement("option");
-          opt.value = "";
-          opt.textContent = dict.channelLoading;
-          select.appendChild(opt);
-        }
-      }
-    }
-
-    function loadSavedConfigForGuild(guildId) {
-      if (!guildId) return null;
-      try {
-        const raw = localStorage.getItem(`${CONFIG_STORAGE_PREFIX}${guildId}`);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function applyGuildConfigToForm(guildId) {
-      const dict = t();
-      const saved = loadSavedConfigForGuild(guildId);
-      state.isApplyingForm = true;
-
-      try {
-        if (!saved) {
-          el.welcomeEnabled.checked = true;
-          el.welcomeHeader.value = dict.defaultWelcomeHeader;
-          el.welcomeMessage.value = dict.defaultWelcomeMessage;
-          el.leaveEnabled.checked = true;
-          el.leaveMessage.value = dict.defaultLeaveMessage;
-          state.bannerDataUrl = "";
-          state.bannerName = "default_shiro.webp";
-          setSaveBadge("unsaved");
-          return;
-        }
-
-        if (saved.language && I18N[saved.language]) {
-          state.lang = saved.language;
-          localStorage.setItem(LANG_STORAGE_KEY, state.lang);
-          applyLanguageUI();
-        }
-
-        if (saved.welcome) {
-          el.welcomeEnabled.checked = saved.welcome.enabled !== false;
-          if (typeof saved.welcome.header_text === "string") el.welcomeHeader.value = saved.welcome.header_text;
-          if (typeof saved.welcome.message === "string") el.welcomeMessage.value = saved.welcome.message;
-          state.bannerName = saved.welcome.banner_image_name || "default_shiro.webp";
-          state.bannerDataUrl = saved.welcome.banner_image_data_url || "";
-        }
-
-        if (saved.leave) {
-          el.leaveEnabled.checked = saved.leave.enabled !== false;
-          if (typeof saved.leave.message === "string") el.leaveMessage.value = saved.leave.message;
-        }
-
-        setSaveBadge("saved");
-      } finally {
-        state.isApplyingForm = false;
-      }
-    }
-
-    function buildPayload() {
-      const guild = getSelectedGuild();
-      const guildId = state.selectedGuildId || "";
-      const guildName = guild ? guild.name : "";
-
-      return {
-        guild_id: guildId,
-        guild_name: guildName,
-        language: state.lang,
-        welcome: {
-          enabled: Boolean(el.welcomeEnabled.checked),
-          channel_id: el.welcomeChannelSelect.value || "",
-          header_text: el.welcomeHeader.value || "",
-          message: el.welcomeMessage.value || "",
-          banner_image_name: state.bannerDataUrl ? (state.bannerName || "custom_banner.png") : "default_shiro.webp",
-          banner_image_data_url: state.bannerDataUrl || "",
-        },
-        leave: {
-          enabled: Boolean(el.leaveEnabled.checked),
-          channel_id: el.leaveChannelSelect.value || "",
-          message: el.leaveMessage.value || "",
-        },
-      };
-    }
-
-    function updatePreview() {
-      const dict = t();
-      const guild = getSelectedGuild();
-      const serverLabel = guild ? guild.name : dict.sampleServer;
-
-      el.welcomeBadge.textContent = el.welcomeEnabled.checked ? dict.enabled : dict.disabled;
-      el.previewHeader.textContent = el.welcomeHeader.value || dict.defaultWelcomeHeader;
-
-      el.previewWelcomeText.textContent = (el.welcomeMessage.value || "")
-        .replaceAll("{user}", dict.sampleUser)
-        .replaceAll("{server}", serverLabel)
-        .replaceAll("{member_count}", "128");
-
-      el.previewLeaveText.textContent = (el.leaveMessage.value || "")
-        .replaceAll("{user}", dict.sampleUser)
-        .replaceAll("{server}", serverLabel);
-
-      if (state.bannerDataUrl) {
-        el.previewBannerImg.src = state.bannerDataUrl;
-      } else {
-        el.previewBannerImg.src = "https://placehold.co/640x240/1d2230/eef1f6?text=Shiro+Bot+Welcome+Banner";
-      }
-    }
-
-    async function persistAndSyncToBot({ silentWhenNoGuild = false } = {}) {
-      const dict = t();
-      const payload = buildPayload();
-
-      if (!payload.guild_id) {
-        setSaveBadge("unsaved");
-        if (!silentWhenNoGuild) {
-          showStatus(dict.selectGuildFirst, "warn");
-        }
-        return false;
-      }
-
-      localStorage.setItem(`${CONFIG_STORAGE_PREFIX}${payload.guild_id}`, JSON.stringify(payload));
-      setSaveBadge("saving");
-
-      try {
-        const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(payload.guild_id)}/config`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(payload),
-        });
-
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          const reason = typeof data?.detail === "string" ? data.detail : data?.error || `HTTP ${resp.status}`;
-          setSaveBadge("unsaved");
-          showStatus(dict.savedLocalOnly(payload.guild_name || payload.guild_id, reason), "warn");
-          return false;
-        }
-
-        setSaveBadge("saved");
-        showStatus(dict.syncedToBot(payload.guild_name || payload.guild_id), "info");
-        return true;
-      } catch (err) {
-        setSaveBadge("unsaved");
-        showStatus(dict.savedLocalOnly(payload.guild_name || payload.guild_id, err.message || "Network error"), "warn");
-        return false;
-      }
-    }
-
-    async function loadGuildChannels(guildId) {
-      const dict = t();
-      if (!guildId) {
-        state.channels = [];
-        renderChannelDropdowns([]);
-        updatePreview();
-        return;
-      }
-
-      setChannelLoadingState(true);
-      showStatus(dict.loadingChannels, "info");
-
-      try {
-        const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(guildId)}/channels`, {
-          method: "GET",
-          credentials: "include",
-        });
-
-        const data = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          const detail = typeof data?.detail === "string" ? data.detail : data?.error || `HTTP ${resp.status}`;
-          throw new Error(detail);
-        }
-
-        const channels = Array.isArray(data) ? data : (Array.isArray(data.channels) ? data.channels : []);
-        state.channels = channels;
-
-        const saved = loadSavedConfigForGuild(guildId);
-        renderChannelDropdowns(state.channels, {
-          welcomeChannelId: saved?.welcome?.channel_id,
-          leaveChannelId: saved?.leave?.channel_id,
-        });
-
-        showStatus(dict.channelsLoaded(state.channels.length), "info");
-      } catch (err) {
-        state.channels = [];
-        renderChannelDropdowns([]);
-        showStatus(dict.channelLoadFailed(err.message || "Error"), "error");
-      } finally {
-        setChannelLoadingState(false);
-        updatePreview();
-      }
-    }
-
-    async function handleGuildChange() {
-      const newGuildId = el.guildSelect.value;
-      state.selectedGuildId = newGuildId;
-      applyGuildConfigToForm(newGuildId);
-      await loadGuildChannels(newGuildId);
-    }
-
-    async function fetchSessionAndInit() {
-      const dict = t();
-      showStatus(dict.checkingSession, "info");
       try {
         const resp = await fetch(`${API_BASE}/api/me`, {
           method: "GET",
           credentials: "include",
         });
-
-        if (!resp.ok) {
-          const params = new URLSearchParams(window.location.search);
-          if (params.get("login_error") || params.get("auth") === "success") {
-            handleAuthRedirectFlow({ user: null });
-          }
-          state.user = null;
-          state.guilds = [];
-          state.channels = [];
-          el.userDisplay.textContent = dict.notLoggedIn;
-          el.authSubtext.textContent = dict.authSubtextLoggedOut;
-          el.userAvatar.style.display = "none";
-          el.loginBtn.style.display = "inline-block";
-          el.logoutBtn.style.display = "none";
-          renderGuildOptions();
-          renderChannelDropdowns([]);
-          updatePreview();
-          showStatus("", "info");
-          return;
-        }
-
+        if (!resp.ok) return;
         const data = await resp.json();
-        if (handleAuthRedirectFlow(data)) {
-          return;
-        }
-        state.user = data.user || null;
-        state.guilds = Array.isArray(data.guilds) ? data.guilds : [];
-
-        if (state.user) {
-          el.userDisplay.textContent = state.user.global_name || state.user.username || dict.userFallback;
-          el.authSubtext.textContent = dict.authSubtextLoggedIn(state.user.id || "");
-          if (state.user.avatar_url) {
-            el.userAvatar.src = state.user.avatar_url;
+        if (data && data.authenticated && data.user) {
+          el.userDisplay.textContent = data.user.global_name || data.user.username || "Discord 使用者";
+          el.authSubtext.textContent = `已登入（ID: ${data.user.id || ""}）`;
+          if (data.user.avatar_url) {
+            el.userAvatar.src = data.user.avatar_url;
             el.userAvatar.style.display = "block";
           }
           el.loginBtn.style.display = "none";
+          el.heroLoginBtn.style.display = "none";
           el.logoutBtn.style.display = "inline-block";
-        }
 
-        const firstJoined = state.guilds.find((g) => g.bot_joined) || state.guilds[0];
-        if (firstJoined && !state.selectedGuildId) {
-          state.selectedGuildId = String(firstJoined.id);
+          if (!loginError) {
+            goToSettings(data.user);
+          }
         }
-
-        renderGuildOptions();
-        if (state.selectedGuildId) {
-          el.guildSelect.value = state.selectedGuildId;
-        }
-        applyGuildConfigToForm(state.selectedGuildId);
-        await loadGuildChannels(state.selectedGuildId);
       } catch (err) {
-        renderChannelDropdowns([]);
-        updatePreview();
-        showStatus(dict.backendConnectFailed(API_BASE, err.message), "error");
+        if (!loginError) {
+          showStatus(`無法連線至後端 API（${API_BASE}）：${err.message}`, "error");
+        }
       }
     }
 
-    el.langSelect.addEventListener("change", (event) => {
-      state.lang = event.target.value;
-      localStorage.setItem(LANG_STORAGE_KEY, state.lang);
-      applyLanguageUI();
-      markUnsavedAndScheduleSync();
-    });
-
-    el.loginBtn.addEventListener("click", () => {
-      window.location.href = `${API_BASE}/auth/discord/login`;
-    });
+    el.loginBtn.addEventListener("click", goToLogin);
+    el.heroLoginBtn.addEventListener("click", goToLogin);
+    el.goSettingsBtn.addEventListener("click", () => goToSettings(null));
+    el.heroSettingsBtn.addEventListener("click", () => goToSettings(null));
 
     el.logoutBtn.addEventListener("click", async () => {
       try {
@@ -1065,68 +280,11 @@
           credentials: "include",
         });
       } finally {
-        state.user = null;
-        state.guilds = [];
-        state.channels = [];
-        state.selectedGuildId = "";
-        window.location.reload();
+        window.location.href = HOME_PAGE_URL;
       }
     });
 
-    el.guildSelect.addEventListener("change", handleGuildChange);
-
-    el.reloadChannelsBtn.addEventListener("click", async () => {
-      await loadGuildChannels(state.selectedGuildId);
-    });
-
-    el.welcomeBannerInput.addEventListener("change", (event) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.bannerDataUrl = typeof reader.result === "string" ? reader.result : "";
-        state.bannerName = file.name;
-        markUnsavedAndScheduleSync();
-      };
-      reader.readAsDataURL(file);
-    });
-
-    el.clearBannerBtn.addEventListener("click", () => {
-      state.bannerDataUrl = "";
-      state.bannerName = "default_shiro.webp";
-      el.welcomeBannerInput.value = "";
-      markUnsavedAndScheduleSync();
-    });
-
-    el.saveNowBtn.addEventListener("click", async () => {
-      if (state.autoSaveTimer) {
-        clearTimeout(state.autoSaveTimer);
-      }
-      await persistAndSyncToBot({ silentWhenNoGuild: false });
-    });
-
-    window.addEventListener("beforeunload", (event) => {
-      if (state.saveState === "unsaved") {
-        event.preventDefault();
-        event.returnValue = t().unsavedWarning;
-      }
-    });
-
-    for (const control of [
-      el.welcomeEnabled,
-      el.welcomeChannelSelect,
-      el.welcomeHeader,
-      el.welcomeMessage,
-      el.leaveEnabled,
-      el.leaveChannelSelect,
-      el.leaveMessage,
-    ]) {
-      control.addEventListener("input", markUnsavedAndScheduleSync);
-      control.addEventListener("change", markUnsavedAndScheduleSync);
-    }
-
-    applyLanguageUI();
-    fetchSessionAndInit();
+    checkSession();
   </script>
 </body>
 </html>

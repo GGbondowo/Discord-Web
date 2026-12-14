@@ -55,6 +55,13 @@
       font-size: 1.4rem;
     }
 
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .status-badge {
       display: inline-flex;
       align-items: center;
@@ -72,6 +79,21 @@
       border-color: var(--ok-border);
       background: var(--ok-bg);
       color: var(--ok-text);
+    }
+
+    .notice-bar {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #1b2230;
+      color: #d6deeb;
+      font-size: 0.92rem;
+    }
+
+    .notice-bar.show {
+      display: block;
     }
 
     .grid {
@@ -206,8 +228,13 @@
   <div class="container">
     <div class="topbar">
       <h1>伺服器歡迎與離開訊息設定</h1>
-      <div id="globalSaveStatus" class="status-badge">尚未儲存</div>
+      <div class="topbar-right">
+        <div id="globalSaveStatus" class="status-badge">尚未儲存</div>
+        <button type="button" class="secondary" id="backHomeBtn">回首頁</button>
+      </div>
     </div>
+
+    <div id="noticeBar" class="notice-bar"></div>
 
     <div class="grid">
       <div>
@@ -217,6 +244,13 @@
             <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
               <input type="checkbox" id="welcomeEnabled" checked /> 啟用
             </label>
+          </div>
+
+          <div class="field">
+            <label for="guildSelect">伺服器</label>
+            <select id="guildSelect">
+              <option value="1539462699967193098" selected>Cat Is Thinking (1539462699967193098)</option>
+            </select>
           </div>
 
           <div class="field">
@@ -302,10 +336,10 @@
   </div>
 
   <script>
+    const API_BASE = "https://discord-web-ag31.onrender.com";
     const urlParams = new URLSearchParams(window.location.search);
-    const INITIAL_GUILD_ID = (urlParams.get("guild_id") || "1539462699967193098").trim();
-    const INITIAL_GUILD_NAME = (urlParams.get("guild_name") || "Cat Is Thinking").trim();
-    const STORAGE_KEY = `discord_web_guild_config_${INITIAL_GUILD_ID}`;
+    let currentGuildId = (urlParams.get("guild_id") || "1539462699967193098").trim();
+    let currentGuildName = (urlParams.get("guild_name") || "Cat Is Thinking").trim();
 
     let currentBannerName = "";
     let currentBannerDataUrl = "";
@@ -313,8 +347,11 @@
 
     const els = {
       globalStatus: document.getElementById("globalSaveStatus"),
+      backHomeBtn: document.getElementById("backHomeBtn"),
+      noticeBar: document.getElementById("noticeBar"),
       notes: Array.from(document.querySelectorAll(".save-state-note")),
       saveButtons: Array.from(document.querySelectorAll(".save-settings-btn")),
+      guildSelect: document.getElementById("guildSelect"),
       welcomeEnabled: document.getElementById("welcomeEnabled"),
       welcomeChannel: document.getElementById("welcomeChannel"),
       welcomeHeader: document.getElementById("welcomeHeader"),
@@ -330,11 +367,25 @@
       previewLeaveBody: document.getElementById("previewLeaveBody"),
     };
 
+    function storageKeyFor(guildId) {
+      return `discord_web_guild_config_${guildId}`;
+    }
+
+    function showNotice(msg) {
+      if (!msg) {
+        els.noticeBar.className = "notice-bar";
+        els.noticeBar.textContent = "";
+        return;
+      }
+      els.noticeBar.className = "notice-bar show";
+      els.noticeBar.textContent = msg;
+    }
+
     function formatPreviewText(raw) {
       return (raw || "")
         .replaceAll("{user}", "@新成員")
         .replaceAll("{username}", "新成員")
-        .replaceAll("{server}", "Cat Is Thinking")
+        .replaceAll("{server}", currentGuildName || "Cat Is Thinking")
         .replaceAll("{member_count}", "128");
     }
 
@@ -378,8 +429,8 @@
 
     function buildConfigObject() {
       return {
-        guild_id: INITIAL_GUILD_ID,
-        guild_name: INITIAL_GUILD_NAME,
+        guild_id: currentGuildId,
+        guild_name: currentGuildName,
         welcome: {
           enabled: Boolean(els.welcomeEnabled.checked),
           channel_id: els.welcomeChannel.value,
@@ -396,111 +447,133 @@
       };
     }
 
-    function notifyIndexIntegration(payload) {
-      try {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "DISCORD_WEB_CONFIG_SAVED", payload }, "*");
-        }
-      } catch (e) {
-        console.warn("無法通知上層 index 視窗:", e);
-      }
-      try {
-        if (typeof window.onDiscordWebConfigSave === "function") {
-          window.onDiscordWebConfigSave(payload);
-        }
-      } catch (e) {
-        console.warn("執行外部整合回呼失敗:", e);
-      }
-    }
-
-    function applyExternalIndexPayload(incoming) {
-      if (!incoming || typeof incoming !== "object") return;
-      if (Array.isArray(incoming.channels) && incoming.channels.length > 0) {
-        const populateSelect = (selectEl, selectedVal) => {
-          const prev = selectedVal || selectEl.value;
-          selectEl.innerHTML = "";
-          incoming.channels.forEach((ch) => {
-            if (!ch || !ch.id) return;
+    function applyConfigData(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.guild_name) currentGuildName = String(data.guild_name);
+      if (data.welcome) {
+        if (typeof data.welcome.enabled === "boolean") els.welcomeEnabled.checked = data.welcome.enabled;
+        if (data.welcome.channel_id) {
+          const chId = String(data.welcome.channel_id);
+          if (!Array.from(els.welcomeChannel.options).some((o) => o.value === chId)) {
             const opt = document.createElement("option");
-            opt.value = String(ch.id);
-            opt.textContent = ch.name ? (String(ch.name).startsWith("#") ? String(ch.name) : `# ${ch.name}`) : `# ${ch.id}`;
-            selectEl.appendChild(opt);
-          });
-          if (prev && Array.from(selectEl.options).some((o) => o.value === String(prev))) {
-            selectEl.value = String(prev);
+            opt.value = chId;
+            opt.textContent = `# ${chId}`;
+            els.welcomeChannel.appendChild(opt);
           }
-        };
-        populateSelect(els.welcomeChannel, incoming.welcome && incoming.welcome.channel_id);
-        populateSelect(els.leaveChannel, incoming.leave && incoming.leave.channel_id);
+          els.welcomeChannel.value = chId;
+        }
+        if (typeof data.welcome.header_text === "string") els.welcomeHeader.value = data.welcome.header_text;
+        if (typeof data.welcome.message === "string") els.welcomeMessage.value = data.welcome.message;
+        currentBannerName = data.welcome.banner_image_name || "";
+        currentBannerDataUrl = data.welcome.banner_image_data_url || "";
       }
-      if (incoming.welcome) {
-        if (typeof incoming.welcome.enabled === "boolean") els.welcomeEnabled.checked = incoming.welcome.enabled;
-        if (incoming.welcome.channel_id) els.welcomeChannel.value = String(incoming.welcome.channel_id);
-        if (typeof incoming.welcome.header_text === "string") els.welcomeHeader.value = incoming.welcome.header_text;
-        if (typeof incoming.welcome.message === "string") els.welcomeMessage.value = incoming.welcome.message;
-        currentBannerName = incoming.welcome.banner_image_name || "";
-        currentBannerDataUrl = incoming.welcome.banner_image_data_url || "";
-      }
-      if (incoming.leave) {
-        if (typeof incoming.leave.enabled === "boolean") els.leaveEnabled.checked = incoming.leave.enabled;
-        if (incoming.leave.channel_id) els.leaveChannel.value = String(incoming.leave.channel_id);
-        if (typeof incoming.leave.message === "string") els.leaveMessage.value = incoming.leave.message;
+      if (data.leave) {
+        if (typeof data.leave.enabled === "boolean") els.leaveEnabled.checked = data.leave.enabled;
+        if (data.leave.channel_id) {
+          const lId = String(data.leave.channel_id);
+          if (!Array.from(els.leaveChannel.options).some((o) => o.value === lId)) {
+            const opt = document.createElement("option");
+            opt.value = lId;
+            opt.textContent = `# ${lId}`;
+            els.leaveChannel.appendChild(opt);
+          }
+          els.leaveChannel.value = lId;
+        }
+        if (typeof data.leave.message === "string") els.leaveMessage.value = data.leave.message;
       }
       updatePreviews();
       setSaveState(true);
     }
 
-    window.addEventListener("message", (event) => {
-      const data = event.data;
-      if (!data || typeof data !== "object") return;
-      if (data.type === "DISCORD_WEB_INIT_CONFIG" && data.payload) {
-        applyExternalIndexPayload(data.payload);
-      }
-    });
-
-    window.DiscordWebSettingsBridge = {
-      getConfig: buildConfigObject,
-      applyConfig: applyExternalIndexPayload,
-    };
-
-    function saveSettings() {
+    async function saveSettings() {
       const payload = buildConfigObject();
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        localStorage.setItem(storageKeyFor(currentGuildId), JSON.stringify(payload));
       } catch (e) {
         console.warn("無法寫入 localStorage:", e);
       }
-      notifyIndexIntegration(payload);
-      setSaveState(true);
-    }
 
-    function loadSavedSettings() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          setSaveState(false);
+        const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(currentGuildId)}/config`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(payload),
+        });
+        if (resp.ok) {
+          setSaveState(true);
+          showNotice("已儲存設定並同步至後端。");
           return;
         }
-        const data = JSON.parse(raw);
-        if (data.welcome) {
-          if (typeof data.welcome.enabled === "boolean") els.welcomeEnabled.checked = data.welcome.enabled;
-          if (data.welcome.channel_id) els.welcomeChannel.value = data.welcome.channel_id;
-          if (typeof data.welcome.header_text === "string") els.welcomeHeader.value = data.welcome.header_text;
-          if (typeof data.welcome.message === "string") els.welcomeMessage.value = data.welcome.message;
-          currentBannerName = data.welcome.banner_image_name || "";
-          currentBannerDataUrl = data.welcome.banner_image_data_url || "";
+      } catch (e) {
+        console.warn("同步後端失敗:", e);
+      }
+
+      setSaveState(true);
+      showNotice("已儲存設定至本機。");
+    }
+
+    async function loadSavedSettings() {
+      try {
+        const raw = localStorage.getItem(storageKeyFor(currentGuildId));
+        if (raw) {
+          applyConfigData(JSON.parse(raw));
         }
-        if (data.leave) {
-          if (typeof data.leave.enabled === "boolean") els.leaveEnabled.checked = data.leave.enabled;
-          if (data.leave.channel_id) els.leaveChannel.value = data.leave.channel_id;
-          if (typeof data.leave.message === "string") els.leaveMessage.value = data.leave.message;
-        }
-        updatePreviews();
-        setSaveState(true);
       } catch (e) {
         setSaveState(false);
       }
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(currentGuildId)}/config`, {
+          method: "GET",
+          credentials: "include",
+        });
+        if (resp.ok) {
+          const remoteCfg = await resp.json();
+          applyConfigData(remoteCfg);
+        }
+      } catch (e) {
+        // ignore offline/404
+      }
     }
+
+    async function initSessionGuilds() {
+      try {
+        const resp = await fetch(`${API_BASE}/api/me`, {
+          method: "GET",
+          credentials: "include",
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data && data.authenticated && Array.isArray(data.guilds) && data.guilds.length > 0) {
+          els.guildSelect.innerHTML = "";
+          for (const g of data.guilds) {
+            const opt = document.createElement("option");
+            opt.value = String(g.id);
+            opt.textContent = `${g.name} (${g.id})`;
+            els.guildSelect.appendChild(opt);
+          }
+          const matched = data.guilds.find((g) => String(g.id) === currentGuildId) || data.guilds[0];
+          currentGuildId = String(matched.id);
+          currentGuildName = String(matched.name);
+          els.guildSelect.value = currentGuildId;
+          await loadSavedSettings();
+        }
+      } catch (e) {
+        // fallback to default guild
+      }
+    }
+
+    els.backHomeBtn.addEventListener("click", () => {
+      window.location.href = "./";
+    });
+
+    els.guildSelect.addEventListener("change", async (e) => {
+      currentGuildId = e.target.value;
+      const selectedOpt = e.target.options[e.target.selectedIndex];
+      currentGuildName = selectedOpt ? selectedOpt.textContent.replace(/\s*\(\d+\)$/, "") : currentGuildId;
+      await loadSavedSettings();
+    });
 
     [
       els.welcomeEnabled,
@@ -547,6 +620,7 @@
 
     updatePreviews();
     loadSavedSettings();
+    initSessionGuilds();
   </script>
 </body>
 </html>
