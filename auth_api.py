@@ -3,7 +3,7 @@ import json
 import urllib.parse
 import urllib.request
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
@@ -53,6 +53,37 @@ def _save_guild_config(guild_id: str, payload: dict) -> dict:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(normalized, f, ensure_ascii=False, indent=2)
     return normalized
+
+
+@app.get("/")
+def root_home():
+    return JSONResponse({"status": "ok", "service": "discord-web-api"}, status_code=200)
+
+
+@app.get("/health")
+def health():
+    return JSONResponse({"status": "ok"}, status_code=200)
+
+
+@app.get("/api/me")
+def api_me():
+    return JSONResponse({"authenticated": False, "user": None}, status_code=200)
+
+
+@app.get("/auth/discord/login")
+def auth_discord_login():
+    if not CLIENT_ID or not REDIRECT_URI:
+        return JSONResponse(
+            {"error": "Missing DISCORD_CLIENT_ID or DISCORD_REDIRECT_URI"},
+            status_code=500,
+        )
+    params = urllib.parse.urlencode({
+        "client_id": CLIENT_ID,
+        "redirect_uri": REDIRECT_URI,
+        "response_type": "code",
+        "scope": "identify guilds",
+    })
+    return RedirectResponse(url=f"https://discord.com/api/oauth2/authorize?{params}", status_code=302)
 
 
 @app.api_route("/api/guilds/{guild_id}/config", methods=["GET", "POST", "PUT", "OPTIONS"])
@@ -109,11 +140,6 @@ def oauth_callback(code: str = ""):
             return JSONResponse(token_json, status_code=200)
     except Exception as exc:
         return JSONResponse({"error": f"Token exchange failed: {exc}"}, status_code=502)
-
-
-@app.get("/health")
-def health():
-    return JSONResponse({"status": "ok"}, status_code=200)
 
 
 if __name__ == "__main__":
