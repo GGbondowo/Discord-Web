@@ -276,8 +276,7 @@
           <div class="field">
             <label for="welcomeChannel">發送頻道</label>
             <select id="welcomeChannel" data-label="# 歡迎">
-              <option value="1582089033788690452" selected># 歡迎</option>
-              <option value="general"># 一般聊天</option>
+              <option value="">載入聊天室中...</option>
             </select>
           </div>
 
@@ -316,8 +315,7 @@
           <div class="field">
             <label for="leaveChannel">發送頻道</label>
             <select id="leaveChannel" data-label="# 離開">
-              <option value="leave-channel" selected># 離開</option>
-              <option value="general"># 一般聊天</option>
+              <option value="">載入聊天室中...</option>
             </select>
           </div>
 
@@ -669,9 +667,10 @@
         opt.textContent = `# ${c.name}`;
         selectEl.appendChild(opt);
       }
+      const isNumericId = (v) => /^\d{15,22}$/.test(String(v || "").trim());
       if (prevVal && Array.from(selectEl.options).some((o) => o.value === String(prevVal))) {
         selectEl.value = String(prevVal);
-      } else if (prevVal) {
+      } else if (prevVal && isNumericId(prevVal)) {
         const fallbackOpt = document.createElement("option");
         fallbackOpt.value = String(prevVal);
         fallbackOpt.textContent = `# ${prevVal}`;
