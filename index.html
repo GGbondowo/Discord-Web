@@ -379,6 +379,8 @@
     const API_BASE = "https://discord-web-ag31.onrender.com";
     const CONFIG_STORAGE_PREFIX = "shiro_bot_guild_cfg_v2_";
     const LANG_STORAGE_KEY = "shiro_bot_lang_v1";
+    const SETTINGS_PAGE_URL = "./welcome-leave-settings.html";
+    const HOME_PAGE_URL = "./";
 
     const I18N = {
       "zh-TW": {
@@ -535,7 +537,7 @@
       selectedGuildId: "",
       bannerDataUrl: "",
       bannerName: "default_shiro.webp",
-      saveState: "unsaved", // "unsaved" | "saving" | "saved"
+      saveState: "unsaved",
       autoSaveTimer: null,
       isApplyingForm: false,
     };
@@ -664,6 +666,36 @@
       }
       el.statusBanner.className = `status-banner ${type}`;
       el.statusBanner.textContent = message;
+    }
+
+    function handleAuthRedirectFlow(data) {
+      const params = new URLSearchParams(window.location.search);
+      const loginError = params.get("login_error");
+      const authFlag = params.get("auth");
+
+      if (loginError) {
+        const cleanUrl = new URL(HOME_PAGE_URL, window.location.href);
+        window.history.replaceState({}, "", cleanUrl.toString());
+        showStatus(`Discord 登入失敗或已取消（${loginError}），已回到首頁。`, "error");
+        return false;
+      }
+
+      const isLoggedIn = Boolean(data && data.user);
+      if (isLoggedIn && (authFlag === "success" || params.get("redirect") === "settings")) {
+        const target = new URL(SETTINGS_PAGE_URL, window.location.href);
+        if (data.user.id) target.searchParams.set("user_id", String(data.user.id));
+        if (data.user.username) target.searchParams.set("username", String(data.user.username));
+        target.searchParams.set("auth", "success");
+        window.location.href = target.toString();
+        return true;
+      }
+
+      if (authFlag === "success" && !isLoggedIn) {
+        window.location.href = HOME_PAGE_URL;
+        return true;
+      }
+
+      return false;
     }
 
     function getSelectedGuild() {
@@ -960,6 +992,10 @@
         });
 
         if (!resp.ok) {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get("login_error") || params.get("auth") === "success") {
+            handleAuthRedirectFlow({ user: null });
+          }
           state.user = null;
           state.guilds = [];
           state.channels = [];
@@ -976,6 +1012,9 @@
         }
 
         const data = await resp.json();
+        if (handleAuthRedirectFlow(data)) {
+          return;
+        }
         state.user = data.user || null;
         state.guilds = Array.isArray(data.guilds) ? data.guilds : [];
 
