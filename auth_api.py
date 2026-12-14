@@ -474,36 +474,6 @@ async def guild_config_endpoint(guild_id: str, request: Request):
 
 
 
-@app.get("/api/guilds/{guild_id}/channels")
-def list_guild_channels(guild_id: str):
-    safe_id = _safe_guild_id(guild_id)
-    if not safe_id:
-        return JSONResponse({"error": "Invalid guild_id", "channels": []}, status_code=400)
-    if not BOT_TOKEN:
-        return JSONResponse({"error": "BOT_TOKEN not configured", "channels": []}, status_code=200)
-
-    status, raw = _http_get_json(
-        f"https://discord.com/api/guilds/{safe_id}/channels",
-        {"Authorization": f"Bot {BOT_TOKEN}"},
-    )
-    if status != 200 or not isinstance(raw, list):
-        return JSONResponse({"error": f"Failed to fetch channels (HTTP {status})", "channels": []}, status_code=502)
-
-    text_channels = []
-    for ch in raw:
-        if not isinstance(ch, dict):
-            continue
-        if ch.get("type") in (0, 5):
-            text_channels.append({
-                "id": str(ch.get("id", "")),
-                "name": ch.get("name", ""),
-                "type": ch.get("type", 0),
-                "position": ch.get("position", 0),
-            })
-    text_channels.sort(key=lambda item: item.get("position", 0))
-    return JSONResponse({"channels": text_channels}, status_code=200)
-
-
 @app.post("/api/guilds/{guild_id}/send-message")
 async def send_guild_channel_message(guild_id: str, request: Request):
     safe_id = _safe_guild_id(guild_id)
