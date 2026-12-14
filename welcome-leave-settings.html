@@ -659,6 +659,27 @@
     });
 
 
+    function populateChannelSelect(selectEl, channels, preferredId) {
+      if (!selectEl) return;
+      const prevVal = preferredId || selectEl.value || "";
+      selectEl.innerHTML = "";
+      for (const c of channels) {
+        const opt = document.createElement("option");
+        opt.value = String(c.id);
+        opt.textContent = `# ${c.name}`;
+        selectEl.appendChild(opt);
+      }
+      if (prevVal && Array.from(selectEl.options).some((o) => o.value === String(prevVal))) {
+        selectEl.value = String(prevVal);
+      } else if (prevVal) {
+        const fallbackOpt = document.createElement("option");
+        fallbackOpt.value = String(prevVal);
+        fallbackOpt.textContent = `# ${prevVal}`;
+        selectEl.appendChild(fallbackOpt);
+        selectEl.value = String(prevVal);
+      }
+    }
+
     async function loadChannelsForGuild(guildId) {
       const chSelect = document.getElementById("directSendChannel");
       const statusEl = document.getElementById("directSendStatus");
@@ -677,13 +698,9 @@
           if (statusEl && data && data.error) statusEl.textContent = data.error;
           return;
         }
-        chSelect.innerHTML = "";
-        for (const c of list) {
-          const opt = document.createElement("option");
-          opt.value = String(c.id);
-          opt.textContent = `# ${c.name}`;
-          chSelect.appendChild(opt);
-        }
+        populateChannelSelect(chSelect, list, "");
+        populateChannelSelect(els.welcomeChannel, list, els.welcomeChannel ? els.welcomeChannel.value : "");
+        populateChannelSelect(els.leaveChannel, list, els.leaveChannel ? els.leaveChannel.value : "");
         if (statusEl) statusEl.textContent = `已載入 ${list.length} 個聊天室`;
       } catch (e) {
         chSelect.innerHTML = `<option value="">載入聊天室失敗</option>`;
