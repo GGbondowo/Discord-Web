@@ -36,24 +36,84 @@
       />
       <div>
         <h1 class="text-lg font-bold leading-tight">Shiro Bot</h1>
-        <p class="text-xs text-dcMuted">網頁原型階段（本地預覽模式）</p>
+        <p class="text-xs text-dcMuted">網頁原型階段（需登入 Discord 後使用）</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 text-sm">
-      <label for="guildSelect" class="text-dcMuted">測試伺服器：</label>
-      <select
-        id="guildSelect"
-        onchange="renderAll()"
-        class="bg-dcInput text-dcText rounded px-3 py-1.5 border border-white/10 focus:outline-none focus:border-dcBlurple"
+    <!-- 已登入狀態列 -->
+    <div id="userBar" class="hidden flex-wrap items-center gap-3 text-sm">
+      <div class="flex items-center gap-2 bg-dcCard border border-white/10 rounded-full pl-1.5 pr-3 py-1">
+        <img
+          id="userAvatar"
+          src="./shiro.webp"
+          alt="Discord 頭像"
+          class="w-6 h-6 rounded-full object-cover"
+        />
+        <span id="userName" class="text-xs font-medium text-dcText">已登入使用者</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="guildSelect" class="text-dcMuted text-xs">伺服器：</label>
+        <select
+          id="guildSelect"
+          onchange="renderAll()"
+          class="bg-dcInput text-dcText rounded px-3 py-1.5 text-xs border border-white/10 focus:outline-none focus:border-dcBlurple"
+        >
+          <option value="100000000000000001">範例伺服器 A（測試群）</option>
+          <option value="100000000000000002">範例伺服器 B（社群群）</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        onclick="logoutUser()"
+        class="px-3 py-1.5 text-xs rounded border border-white/15 text-dcMuted hover:text-dcText hover:bg-white/5 transition"
       >
-        <option value="100000000000000001">範例伺服器 A（測試群）</option>
-        <option value="100000000000000002">範例伺服器 B（社群群）</option>
-      </select>
+        登出
+      </button>
     </div>
   </header>
 
-  <div class="flex-1 flex flex-col md:flex-row">
+  <!-- 未登入畫面：進入控制面板前先登入 Discord -->
+  <div id="loginScreen" class="flex-1 flex items-center justify-center p-6 bg-dcBg">
+    <div class="w-full max-w-md bg-dcCard border border-white/10 rounded-xl p-7 text-center space-y-5">
+      <img
+        src="./shiro.webp"
+        alt="Shiro Bot"
+        class="w-20 h-20 rounded-full object-cover mx-auto border border-white/15"
+      />
+      <div class="space-y-1.5">
+        <h2 class="text-xl font-bold">登入 Discord 以使用 Shiro Bot</h2>
+        <p class="text-sm text-dcMuted leading-relaxed">
+          請先使用你的 Discord 帳號登入，驗證身分後即可管理歡迎/離開訊息與提交 Bug 回報。
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onclick="startDiscordLogin()"
+        class="w-full bg-dcBlurple hover:bg-dcBlurpleHover text-white font-medium py-2.5 px-4 rounded-lg text-sm flex items-center justify-center gap-2.5 transition cursor-pointer"
+      >
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+        </svg>
+        <span>使用 Discord 登入</span>
+      </button>
+
+      <div class="pt-2 border-t border-white/10">
+        <button
+          type="button"
+          onclick="previewAsMockUser()"
+          class="text-xs text-dcMuted hover:text-dcText underline cursor-pointer"
+        >
+          前端原型預覽：模擬已登入 Discord 帳號
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 已登入後才顯示的控制面板主體 -->
+  <div id="dashboardShell" class="hidden flex-1 flex flex-col md:flex-row">
     <!-- 左側功能選單 -->
     <aside class="w-full md:w-64 bg-dcDark border-b md:border-b-0 md:border-r border-white/10 p-3 space-y-1">
       <button
@@ -80,9 +140,7 @@
     <main class="flex-1 p-6 max-w-6xl w-full mx-auto bg-dcBg">
       <!-- 分頁 1：歡迎與離開訊息 -->
       <section id="panelGreetings" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- 左側設定表單 -->
         <div class="space-y-6">
-          <!-- 歡迎訊息設定 -->
           <div class="bg-dcCard border border-white/10 rounded-lg p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-semibold">歡迎訊息設定</h2>
@@ -133,7 +191,6 @@
             </div>
           </div>
 
-          <!-- 離開訊息設定 -->
           <div class="bg-dcCard border border-white/10 rounded-lg p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-semibold">離開訊息設定</h2>
@@ -194,7 +251,6 @@
           </div>
         </div>
 
-        <!-- 右側即時預覽與 JSON -->
         <div class="space-y-6">
           <div class="bg-dcCard border border-white/10 rounded-lg p-5 space-y-4">
             <h2 class="text-base font-semibold">Discord 訊息即時預覽</h2>
@@ -295,7 +351,97 @@
   </div>
 
   <script>
+    // 未來接上 FastAPI 後端時，把 API_BASE 改成你的後端網址，例如 'https://api.example.com'
+    const API_BASE = '';
     const STORAGE_KEY = 'shiro_bot_greetings_config_v1';
+    const MOCK_AUTH_KEY = 'shiro_bot_mock_logged_in_v1';
+
+    let currentUser = null;
+
+    function setAuthView(user) {
+      currentUser = user;
+      const isLoggedIn = Boolean(user);
+
+      document.getElementById('loginScreen').classList.toggle('hidden', isLoggedIn);
+      document.getElementById('loginScreen').classList.toggle('flex', !isLoggedIn);
+
+      document.getElementById('dashboardShell').classList.toggle('hidden', !isLoggedIn);
+      document.getElementById('dashboardShell').classList.toggle('flex', isLoggedIn);
+
+      const userBar = document.getElementById('userBar');
+      userBar.classList.toggle('hidden', !isLoggedIn);
+      userBar.classList.toggle('flex', isLoggedIn);
+
+      if (isLoggedIn) {
+        document.getElementById('userName').textContent = user.global_name || user.username || 'Discord 使用者';
+        if (user.avatar_url) {
+          document.getElementById('userAvatar').src = user.avatar_url;
+        }
+      }
+    }
+
+    function startDiscordLogin() {
+      if (API_BASE) {
+        window.location.href = `${API_BASE}/auth/discord/login`;
+        return;
+      }
+      alert('尚未接上後端（API_BASE 為空）。你可以先點下方「前端原型預覽：模擬已登入 Discord 帳號」測試控制面板畫面！');
+    }
+
+    function previewAsMockUser() {
+      sessionStorage.setItem(MOCK_AUTH_KEY, '1');
+      setAuthView({
+        id: '900000000000000001',
+        username: 'shiro_user',
+        global_name: '測試玩家（模擬登入）',
+        avatar_url: './shiro.webp'
+      });
+    }
+
+    async function logoutUser() {
+      sessionStorage.removeItem(MOCK_AUTH_KEY);
+      if (API_BASE) {
+        try {
+          await fetch(`${API_BASE}/api/logout`, {
+            method: 'POST',
+            credentials: 'include'
+          });
+        } catch (e) {
+          console.error('登出請求失敗:', e);
+        }
+      }
+      setAuthView(null);
+    }
+
+    async function checkSession() {
+      if (API_BASE) {
+        try {
+          const res = await fetch(`${API_BASE}/api/me`, {
+            credentials: 'include'
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setAuthView(data.user || data);
+            return;
+          }
+        } catch (e) {
+          console.error('驗證登入狀態失敗:', e);
+        }
+        setAuthView(null);
+        return;
+      }
+
+      if (sessionStorage.getItem(MOCK_AUTH_KEY) === '1') {
+        setAuthView({
+          id: '900000000000000001',
+          username: 'shiro_user',
+          global_name: '測試玩家（模擬登入）',
+          avatar_url: './shiro.webp'
+        });
+      } else {
+        setAuthView(null);
+      }
+    }
 
     function switchTab(tab) {
       const isGreetings = tab === 'greetings';
@@ -411,6 +557,7 @@
 
       const bugData = {
         guild_id: document.getElementById('guildSelect').value,
+        reporter: currentUser ? (currentUser.username || currentUser.global_name) : null,
         category: document.getElementById('bugCategory').value,
         command_or_feature: document.getElementById('bugCommand').value.trim(),
         description: desc,
@@ -426,6 +573,7 @@
 
     loadGreetingConfig();
     renderAll();
+    checkSession();
   </script>
 </body>
 </html>
