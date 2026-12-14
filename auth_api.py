@@ -2,9 +2,19 @@ import os
 import json
 import urllib.parse
 import urllib.request
-from flask import Flask, request, jsonify
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 
-app = Flask(__name__)
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 CONFIG_DIR = os.environ.get("GUILD_CONFIG_DIR", "./guild_configs")
 SYNC_SECRET = os.environ.get("WEB_CONFIG_SYNC_SECRET", "")
@@ -45,44 +55,39 @@ def _save_guild_config(guild_id: str, payload: dict) -> dict:
     return normalized
 
 
-@app.after_request
-def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-Bot-Sync-Secret, Authorization"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, OPTIONS"
-    return response
-
-
-@app.route("/api/guilds/<guild_id>/config", methods=["GET", "POST", "PUT", "OPTIONS"])
-def guild_config_endpoint(guild_id: str):
+@app.api_route("/api/guilds/{guild_id}/config", methods=["GET", "POST", "PUT", "OPTIONS"])
+async def guild_config_endpoint(guild_id: str, request: Request):
     if request.method == "OPTIONS":
-        return ("", 204)
+        return Response(status_code=204)
 
     safe_id = _safe_guild_id(guild_id)
     if not safe_id:
-        return jsonify({"error": "Invalid guild_id"}), 400
+        return JSONResponse({"error": "Invalid guild_id"}, status_code=400)
 
     if request.method == "GET":
         cfg = _load_guild_config(safe_id)
         if cfg is None:
-            return jsonify({"error": "Guild config not found"}), 404
-        return jsonify(cfg), 200
+            return JSONResponse({"error": "Guild config not found"}, status_code=404)
+        return JSONResponse(cfg, status_code=200)
 
-    body = request.get_json(silent=True)
+    try:
+        body = await request.json()
+    except Exception:
+        body = None
     if not isinstance(body, dict):
-        return jsonify({"error": "Invalid JSON payload"}), 400
+        return JSONResponse({"error": "Invalid JSON payload"}, status_code=400)
 
     saved = _save_guild_config(safe_id, body)
-    return jsonify({"ok": True, "guild_id": safe_id, "config": saved}), 200
+    return JSONResponse({"ok": True, "guild_id": safe_id, "config": saved}, status_code=200)
 
 
-@app.route("/api/oauth/callback", methods=["GET"])
-def oauth_callback():
-    code = request.args.get("code", "").strip()
+@app.get("/api/oauth/callback")
+def oauth_callback(code: str = ""):
+    code = (code or "").strip()
     if not code:
-        return jsonify({"error": "Missing OAuth code"}), 400
+        return JSONResponse({"error": "Missing OAuth code"}, status_code=400)
     if not CLIENT_ID or not CLIENT_SECRET or not REDIRECT_URI:
-        return jsonify({"error": "OAuth environment variables not configured"}), 500
+        return JSONResponse({"error": "OAuth environment variables not configured"}, status_code=500)
 
     data = urllib.parse.urlencode({
         "client_id": CLIENT_ID,
@@ -101,16 +106,17 @@ def oauth_callback():
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
             token_json = json.loads(resp.read().decode("utf-8"))
-            return jsonify(token_json), 200
+            return JSONResponse(token_json, status_code=200)
     except Exception as exc:
-        return jsonify({"error": f"Token exchange failed: {exc}"}), 502
+        return JSONResponse({"error": f"Token exchange failed: {exc}"}, status_code=502)
 
 
-@app.route("/health", methods=["GET"])
+@app.get("/health")
 def health():
-    return jsonify({"status": "ok"}), 200
+    return JSONResponse({"status": "ok"}, status_code=200)
 
 
 if __name__ == "__main__":
+    import uvicorn
     port = int(os.environ.get("PORT", "5000"))
-    app.run(host="0.0.0.0", port=port)
+    uvicorn.run(app, host="0.0.0.0", port=port)
