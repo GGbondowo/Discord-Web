@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>歡迎與離開訊息設定</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --card: #181e29;
+      --card-border: #283142;
+      --text: #eef2f7;
+      --muted: #9aa7bd;
+      --primary: #5865f2;
+      --primary-hover: #4752c4;
+      --secondary: #2b3344;
+      --secondary-hover: #364054;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.45);
+      --warn-text: #fbbf24;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(34, 197, 94, 0.45);
+      --ok-text: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .status-badge.saved {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    select,
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: #10151e;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: var(--secondary);
+    }
+
+    button.secondary:hover {
+      background: var(--secondary-hover);
+    }
+
+    .unsaved-hint {
+      font-size: 0.88rem;
+      color: var(--warn-text);
+      font-weight: 600;
+    }
+
+    .saved-hint {
+      font-size: 0.88rem;
+      color: var(--ok-text);
+      font-weight: 600;
+    }
+
+    .preview-box {
+      background: #10151e;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .preview-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .preview-body {
+      color: #d6deeb;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .preview-banner {
+      margin-top: 10px;
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>伺服器歡迎與離開訊息設定</h1>
+      <div id="globalSaveStatus" class="status-badge">尚未儲存</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <section class="card">
+          <div class="card-header">
+            <h2>歡迎訊息設定</h2>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
+              <input type="checkbox" id="welcomeEnabled" checked /> 啟用
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="welcomeChannel">發送頻道</label>
+            <select id="welcomeChannel" data-label="# 歡迎">
+              <option value="1582089033788690452" selected># 歡迎</option>
+              <option value="general"># 一般聊天</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="welcomeHeader">標題文字</label>
+            <input type="text" id="welcomeHeader" value="歡迎" />
+          </div>
+
+          <div class="field">
+            <label for="welcomeMessage">歡迎訊息內容</label>
+            <textarea id="welcomeMessage">歡迎 {user} 加入 {server}！你是第 {member_count} 位成員。</textarea>
+          </div>
+
+          <div class="field">
+            <label for="welcomeBanner">歡迎大圖上傳（顯示於歡迎 UI 下方）</label>
+            <input type="file" id="welcomeBanner" accept="image/*" />
+            <div class="actions" style="margin-top:8px;">
+              <button type="button" class="secondary" id="clearBannerBtn">清除大圖</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="save-settings-btn">儲存設定</button>
+            <span class="unsaved-hint save-state-note">尚未儲存</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>離開訊息設定</h2>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
+              <input type="checkbox" id="leaveEnabled" checked /> 啟用
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="leaveChannel">發送頻道</label>
+            <select id="leaveChannel" data-label="# 離開">
+              <option value="leave-channel" selected># 離開</option>
+              <option value="general"># 一般聊天</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="leaveMessage">離開訊息內容</label>
+            <textarea id="leaveMessage">{user} 離開了 {server}。</textarea>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="save-settings-btn">儲存設定</button>
+            <span class="unsaved-hint save-state-note">尚未儲存</span>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <div class="card-header">
+            <h2>歡迎訊息 UI 預覽</h2>
+          </div>
+          <div class="preview-box">
+            <div id="previewWelcomeHeader" class="preview-title">歡迎</div>
+            <div id="previewWelcomeBody" class="preview-body">歡迎 @新成員 加入 Cat Is Thinking！你是第 128 位成員。</div>
+            <img id="previewWelcomeBanner" class="preview-banner" alt="歡迎大圖預覽" />
+          </div>
+
+          <div class="card-header" style="margin-top:18px;">
+            <h2>離開訊息預覽</h2>
+          </div>
+          <div class="preview-box" style="margin-bottom:0;">
+            <div id="previewLeaveBody" class="preview-body">@新成員 離開了 Cat Is Thinking。</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const INITIAL_GUILD_ID = (urlParams.get("guild_id") || "1539462699967193098").trim();
+    const INITIAL_GUILD_NAME = (urlParams.get("guild_name") || "Cat Is Thinking").trim();
+    const STORAGE_KEY = `discord_web_guild_config_${INITIAL_GUILD_ID}`;
+
+    let currentBannerName = "";
+    let currentBannerDataUrl = "";
+    let hasUnsavedChanges = true;
+
+    const els = {
+      globalStatus: document.getElementById("globalSaveStatus"),
+      notes: Array.from(document.querySelectorAll(".save-state-note")),
+      saveButtons: Array.from(document.querySelectorAll(".save-settings-btn")),
+      welcomeEnabled: document.getElementById("welcomeEnabled"),
+      welcomeChannel: document.getElementById("welcomeChannel"),
+      welcomeHeader: document.getElementById("welcomeHeader"),
+      welcomeMessage: document.getElementById("welcomeMessage"),
+      welcomeBanner: document.getElementById("welcomeBanner"),
+      clearBannerBtn: document.getElementById("clearBannerBtn"),
+      leaveEnabled: document.getElementById("leaveEnabled"),
+      leaveChannel: document.getElementById("leaveChannel"),
+      leaveMessage: document.getElementById("leaveMessage"),
+      previewWelcomeHeader: document.getElementById("previewWelcomeHeader"),
+      previewWelcomeBody: document.getElementById("previewWelcomeBody"),
+      previewWelcomeBanner: document.getElementById("previewWelcomeBanner"),
+      previewLeaveBody: document.getElementById("previewLeaveBody"),
+    };
+
+    function formatPreviewText(raw) {
+      return (raw || "")
+        .replaceAll("{user}", "@新成員")
+        .replaceAll("{username}", "新成員")
+        .replaceAll("{server}", "Cat Is Thinking")
+        .replaceAll("{member_count}", "128");
+    }
+
+    function updatePreviews() {
+      els.previewWelcomeHeader.textContent = els.welcomeHeader.value.trim() || "歡迎";
+      els.previewWelcomeBody.textContent = formatPreviewText(els.welcomeMessage.value);
+      els.previewLeaveBody.textContent = formatPreviewText(els.leaveMessage.value);
+
+      if (currentBannerDataUrl) {
+        els.previewWelcomeBanner.src = currentBannerDataUrl;
+        els.previewWelcomeBanner.style.display = "block";
+      } else {
+        els.previewWelcomeBanner.removeAttribute("src");
+        els.previewWelcomeBanner.style.display = "none";
+      }
+    }
+
+    function setSaveState(isSaved) {
+      hasUnsavedChanges = !isSaved;
+      if (isSaved) {
+        els.globalStatus.textContent = "已儲存";
+        els.globalStatus.classList.add("saved");
+        els.notes.forEach((n) => {
+          n.textContent = "已儲存";
+          n.className = "saved-hint save-state-note";
+        });
+      } else {
+        els.globalStatus.textContent = "尚未儲存";
+        els.globalStatus.classList.remove("saved");
+        els.notes.forEach((n) => {
+          n.textContent = "尚未儲存";
+          n.className = "unsaved-hint save-state-note";
+        });
+      }
+    }
+
+    function markDirty() {
+      updatePreviews();
+      setSaveState(false);
+    }
+
+    function buildConfigObject() {
+      return {
+        guild_id: INITIAL_GUILD_ID,
+        guild_name: INITIAL_GUILD_NAME,
+        welcome: {
+          enabled: Boolean(els.welcomeEnabled.checked),
+          channel_id: els.welcomeChannel.value,
+          header_text: els.welcomeHeader.value,
+          message: els.welcomeMessage.value,
+          banner_image_name: currentBannerName,
+          banner_image_data_url: currentBannerDataUrl,
+        },
+        leave: {
+          enabled: Boolean(els.leaveEnabled.checked),
+          channel_id: els.leaveChannel.value,
+          message: els.leaveMessage.value,
+        },
+      };
+    }
+
+    function notifyIndexIntegration(payload) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "DISCORD_WEB_CONFIG_SAVED", payload }, "*");
+        }
+      } catch (e) {
+        console.warn("無法通知上層 index 視窗:", e);
+      }
+      try {
+        if (typeof window.onDiscordWebConfigSave === "function") {
+          window.onDiscordWebConfigSave(payload);
+        }
+      } catch (e) {
+        console.warn("執行外部整合回呼失敗:", e);
+      }
+    }
+
+    function applyExternalIndexPayload(incoming) {
+      if (!incoming || typeof incoming !== "object") return;
+      if (Array.isArray(incoming.channels) && incoming.channels.length > 0) {
+        const populateSelect = (selectEl, selectedVal) => {
+          const prev = selectedVal || selectEl.value;
+          selectEl.innerHTML = "";
+          incoming.channels.forEach((ch) => {
+            if (!ch || !ch.id) return;
+            const opt = document.createElement("option");
+            opt.value = String(ch.id);
+            opt.textContent = ch.name ? (String(ch.name).startsWith("#") ? String(ch.name) : `# ${ch.name}`) : `# ${ch.id}`;
+            selectEl.appendChild(opt);
+          });
+          if (prev && Array.from(selectEl.options).some((o) => o.value === String(prev))) {
+            selectEl.value = String(prev);
+          }
+        };
+        populateSelect(els.welcomeChannel, incoming.welcome && incoming.welcome.channel_id);
+        populateSelect(els.leaveChannel, incoming.leave && incoming.leave.channel_id);
+      }
+      if (incoming.welcome) {
+        if (typeof incoming.welcome.enabled === "boolean") els.welcomeEnabled.checked = incoming.welcome.enabled;
+        if (incoming.welcome.channel_id) els.welcomeChannel.value = String(incoming.welcome.channel_id);
+        if (typeof incoming.welcome.header_text === "string") els.welcomeHeader.value = incoming.welcome.header_text;
+        if (typeof incoming.welcome.message === "string") els.welcomeMessage.value = incoming.welcome.message;
+        currentBannerName = incoming.welcome.banner_image_name || "";
+        currentBannerDataUrl = incoming.welcome.banner_image_data_url || "";
+      }
+      if (incoming.leave) {
+        if (typeof incoming.leave.enabled === "boolean") els.leaveEnabled.checked = incoming.leave.enabled;
+        if (incoming.leave.channel_id) els.leaveChannel.value = String(incoming.leave.channel_id);
+        if (typeof incoming.leave.message === "string") els.leaveMessage.value = incoming.leave.message;
+      }
+      updatePreviews();
+      setSaveState(true);
+    }
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || typeof data !== "object") return;
+      if (data.type === "DISCORD_WEB_INIT_CONFIG" && data.payload) {
+        applyExternalIndexPayload(data.payload);
+      }
+    });
+
+    window.DiscordWebSettingsBridge = {
+      getConfig: buildConfigObject,
+      applyConfig: applyExternalIndexPayload,
+    };
+
+    function saveSettings() {
+      const payload = buildConfigObject();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        console.warn("無法寫入 localStorage:", e);
+      }
+      notifyIndexIntegration(payload);
+      setSaveState(true);
+    }
+
+    function loadSavedSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          setSaveState(false);
+          return;
+        }
+        const data = JSON.parse(raw);
+        if (data.welcome) {
+          if (typeof data.welcome.enabled === "boolean") els.welcomeEnabled.checked = data.welcome.enabled;
+          if (data.welcome.channel_id) els.welcomeChannel.value = data.welcome.channel_id;
+          if (typeof data.welcome.header_text === "string") els.welcomeHeader.value = data.welcome.header_text;
+          if (typeof data.welcome.message === "string") els.welcomeMessage.value = data.welcome.message;
+          currentBannerName = data.welcome.banner_image_name || "";
+          currentBannerDataUrl = data.welcome.banner_image_data_url || "";
+        }
+        if (data.leave) {
+          if (typeof data.leave.enabled === "boolean") els.leaveEnabled.checked = data.leave.enabled;
+          if (data.leave.channel_id) els.leaveChannel.value = data.leave.channel_id;
+          if (typeof data.leave.message === "string") els.leaveMessage.value = data.leave.message;
+        }
+        updatePreviews();
+        setSaveState(true);
+      } catch (e) {
+        setSaveState(false);
+      }
+    }
+
+    [
+      els.welcomeEnabled,
+      els.welcomeChannel,
+      els.welcomeHeader,
+      els.welcomeMessage,
+      els.leaveEnabled,
+      els.leaveChannel,
+      els.leaveMessage,
+    ].forEach((input) => {
+      input.addEventListener("input", markDirty);
+      input.addEventListener("change", markDirty);
+    });
+
+    els.welcomeBanner.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentBannerName = file.name;
+        currentBannerDataUrl = typeof reader.result === "string" ? reader.result : "";
+        markDirty();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    els.clearBannerBtn.addEventListener("click", () => {
+      els.welcomeBanner.value = "";
+      currentBannerName = "";
+      currentBannerDataUrl = "";
+      markDirty();
+    });
+
+    els.saveButtons.forEach((btn) => {
+      btn.addEventListener("click", saveSettings);
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    updatePreviews();
+    loadSavedSettings();
+  </script>
+</body>
+</html>
