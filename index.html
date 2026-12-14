@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discord Bot 控制面板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            dcBg: '#313338',
+            dcSidebar: '#2b2d31',
+            dcCard: '#1e1f22',
+            dcBlurple: '#5865F2',
+            dcBlurpleHover: '#4752C4',
+            dcText: '#f2f3f5',
+            dcMuted: '#949ba4'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-dcBg text-dcText min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-dcSidebar border-b border-black/30 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-dcBlurple flex items-center justify-center font-bold text-white">
+        🤖
+      </div>
+      <div>
+        <h1 class="font-bold text-base leading-tight">My Discord Bot 控制面板</h1>
+        <p class="text-xs text-dcMuted">網頁原型階段（本地預覽模式）</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <label class="text-xs text-dcMuted" for="mockGuild">測試伺服器：</label>
+      <select id="mockGuild" class="bg-dcCard text-sm rounded px-3 py-1.5 border border-white/10 focus:outline-none focus:border-dcBlurple">
+        <option value="100000000000000001">範例伺服器 A（測試群）</option>
+        <option value="100000000000000002">範例伺服器 B（玩家社群）</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- 主體區塊：左側分頁 + 右側內容 -->
+  <div class="flex-1 flex flex-col md:flex-row">
+    <aside class="w-full md:w-60 bg-dcSidebar p-4 flex md:flex-col gap-2 border-b md:border-b-0 md:border-r border-black/20">
+      <button id="tabGreetings" onclick="switchTab('greetings')" class="w-full text-left px-3 py-2 rounded bg-white/15 text-white font-medium text-sm">
+        👋 歡迎與離開訊息
+      </button>
+      <button id="tabBug" onclick="switchTab('bug')" class="w-full text-left px-3 py-2 rounded text-dcMuted hover:bg-white/10 hover:text-white font-medium text-sm">
+        🐛 Bug 回報表單
+      </button>
+    </aside>
+
+    <main class="flex-1 p-6 max-w-6xl mx-auto w-full">
+
+      <!-- 分頁一：歡迎與離開設定 -->
+      <section id="panelGreetings" class="space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- 設定表單 -->
+          <div class="bg-dcCard rounded-lg p-5 space-y-5 border border-white/5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold">歡迎訊息設定</h2>
+              <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
+                <input id="welcomeEnabled" type="checkbox" checked class="w-4 h-4 accent-[#5865F2]" onchange="updatePreview()" />
+                <span>啟用</span>
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-dcMuted mb-1.5">發送頻道</label>
+              <select id="welcomeChannel" class="w-full bg-dcBg rounded px-3 py-2 text-sm border border-white/10" onchange="updatePreview()">
+                <option value="200000000000000001"># 歡迎大廳</option>
+                <option value="200000000000000002"># 一般聊天室</option>
+                <option value="200000000000000003"># 新手報到</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs uppercase tracking-wider text-dcMuted">歡迎訊息內容</label>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="insertVar('welcomeMsg', '{user}')" class="text-xs bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded">{user}</button>
+                  <button type="button" onclick="insertVar('welcomeMsg', '{server}')" class="text-xs bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded">{server}</button>
+                  <button type="button" onclick="insertVar('welcomeMsg', '{member_count}')" class="text-xs bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded">{member_count}</button>
+                </div>
+              </div>
+              <textarea id="welcomeMsg" rows="3" class="w-full bg-dcBg rounded p-3 text-sm border border-white/10 focus:outline-none focus:border-dcBlurple" oninput="updatePreview()">歡迎 {user} 加入 {server}！你是第 {member_count} 位成員。</textarea>
+            </div>
+
+            <hr class="border-white/10" />
+
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold">離開訊息設定</h2>
+              <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
+                <input id="leaveEnabled" type="checkbox" checked class="w-4 h-4 accent-[#5865F2]" onchange="updatePreview()" />
+                <span>啟用</span>
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-dcMuted mb-1.5">發送頻道</label>
+              <select id="leaveChannel" class="w-full bg-dcBg rounded px-3 py-2 text-sm border border-white/10" onchange="updatePreview()">
+                <option value="200000000000000004"># 成員動態</option>
+                <option value="200000000000000002"># 一般聊天室</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs uppercase tracking-wider text-dcMuted">離開訊息內容</label>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="insertVar('leaveMsg', '{user}')" class="text-xs bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded">{user}</button>
+                  <button type="button" onclick="insertVar('leaveMsg', '{server}')" class="text-xs bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded">{server}</button>
+                </div>
+              </div>
+              <textarea id="leaveMsg" rows="2" class="w-full bg-dcBg rounded p-3 text-sm border border-white/10 focus:outline-none focus:border-dcBlurple" oninput="updatePreview()">{user} 離開了 {server}。</textarea>
+            </div>
+
+            <div class="pt-2 flex items-center gap-3">
+              <button type="button" onclick="saveSettings()" class="bg-dcBlurple hover:bg-dcBlurpleHover text-white font-medium px-4 py-2 rounded text-sm">
+                儲存設定並產生 JSON
+              </button>
+              <span id="saveStatus" class="text-xs text-emerald-400"></span>
+            </div>
+          </div>
+
+          <!-- 即時預覽與 JSON 輸出 -->
+          <div class="space-y-6">
+            <div class="bg-dcCard rounded-lg p-5 border border-white/5 space-y-4">
+              <h2 class="text-lg font-bold">Discord 訊息即時預覽</h2>
+
+              <div class="bg-dcBg rounded p-4 space-y-3 border border-white/5">
+                <div class="text-xs text-dcMuted">歡迎預覽（已停用時不會發送）：</div>
+                <div id="previewWelcome" class="text-sm leading-relaxed"></div>
+              </div>
+
+              <div class="bg-dcBg rounded p-4 space-y-3 border border-white/5">
+                <div class="text-xs text-dcMuted">離開預覽（已停用時不會發送）：</div>
+                <div id="previewLeave" class="text-sm leading-relaxed"></div>
+              </div>
+            </div>
+
+            <div class="bg-dcCard rounded-lg p-5 border border-white/5">
+              <h3 class="text-sm font-bold text-dcMuted mb-2">未來接 Python Bot 的資料格式（JSON）</h3>
+              <pre id="jsonOutput" class="bg-dcBg rounded p-3 text-xs text-emerald-300 overflow-x-auto"></pre>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 分頁二：Bug 回報表單 -->
+      <section id="panelBug" class="hidden max-w-2xl">
+        <div class="bg-dcCard rounded-lg p-6 border border-white/5 space-y-4">
+          <h2 class="text-xl font-bold">回報機器人問題（Bug Report）</h2>
+          <p class="text-sm text-dcMuted">填寫下方表單，未來送出後會直接轉發到開發者指定的 Discord 頻道。</p>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-dcMuted mb-1.5">問題分類</label>
+            <select id="bugCategory" class="w-full bg-dcBg rounded px-3 py-2 text-sm border border-white/10">
+              <option value="指令無反應">指令無反應</option>
+              <option value="歡迎/離開訊息異常">歡迎/離開訊息異常</option>
+              <option value="權限錯誤">權限錯誤</option>
+              <option value="功能建議">功能建議</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-dcMuted mb-1.5">發生問題的指令或功能</label>
+            <input id="bugCommand" type="text" placeholder="例如：/welcome 或新成員加入時" class="w-full bg-dcBg rounded px-3 py-2 text-sm border border-white/10" />
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-dcMuted mb-1.5">問題描述 *</label>
+            <textarea id="bugDesc" rows="4" placeholder="請描述發生了什麼事，以及你預期的結果是什麼..." class="w-full bg-dcBg rounded p-3 text-sm border border-white/10"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-dcMuted mb-1.5">重現步驟</label>
+            <textarea id="bugSteps" rows="3" placeholder="1. ...\n2. ..." class="w-full bg-dcBg rounded p-3 text-sm border border-white/10"></textarea>
+          </div>
+
+          <div class="pt-2 flex items-center gap-3">
+            <button type="button" onclick="submitBug()" class="bg-dcBlurple hover:bg-dcBlurpleHover text-white font-medium px-4 py-2 rounded text-sm">
+              送出回報
+            </button>
+            <span id="bugStatus" class="text-sm text-emerald-400"></span>
+          </div>
+
+          <pre id="bugJsonPreview" class="hidden bg-dcBg rounded p-3 text-xs text-sky-300 overflow-x-auto"></pre>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      const isGreetings = tab === 'greetings';
+      document.getElementById('panelGreetings').classList.toggle('hidden', !isGreetings);
+      document.getElementById('panelBug').classList.toggle('hidden', isGreetings);
+
+      document.getElementById('tabGreetings').className = isGreetings
+        ? 'w-full text-left px-3 py-2 rounded bg-white/15 text-white font-medium text-sm'
+        : 'w-full text-left px-3 py-2 rounded text-dcMuted hover:bg-white/10 hover:text-white font-medium text-sm';
+
+      document.getElementById('tabBug').className = !isGreetings
+        ? 'w-full text-left px-3 py-2 rounded bg-white/15 text-white font-medium text-sm'
+        : 'w-full text-left px-3 py-2 rounded text-dcMuted hover:bg-white/10 hover:text-white font-medium text-sm';
+    }
+
+    function insertVar(textareaId, variable) {
+      const el = document.getElementById(textareaId);
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      el.value = el.value.substring(0, start) + variable + el.value.substring(end);
+      el.focus();
+      updatePreview();
+    }
+
+    function formatSampleText(template) {
+      const guildName = document.getElementById('mockGuild').selectedOptions[0].text;
+      return template
+        .replaceAll('{user}', '<span class="bg-[#5865F2]/30 text-[#c9cdfb] px-1 rounded font-medium">@新成員</span>')
+        .replaceAll('{server}', `<strong>${guildName}</strong>`)
+        .replaceAll('{member_count}', '<strong>128</strong>');
+    }
+
+    function buildPayload() {
+      return {
+        guild_id: document.getElementById('mockGuild').value,
+        welcome: {
+          enabled: document.getElementById('welcomeEnabled').checked,
+          channel_id: document.getElementById('welcomeChannel').value,
+          message: document.getElementById('welcomeMsg').value
+        },
+        leave: {
+          enabled: document.getElementById('leaveEnabled').checked,
+          channel_id: document.getElementById('leaveChannel').value,
+          message: document.getElementById('leaveMsg').value
+        }
+      };
+    }
+
+    function updatePreview() {
+      const wEnabled = document.getElementById('welcomeEnabled').checked;
+      const lEnabled = document.getElementById('leaveEnabled').checked;
+      const wRaw = document.getElementById('welcomeMsg').value;
+      const lRaw = document.getElementById('leaveMsg').value;
+
+      document.getElementById('previewWelcome').innerHTML = wEnabled
+        ? formatSampleText(wRaw)
+        : '<span class="text-dcMuted italic">（歡迎訊息目前為停用狀態）</span>';
+
+      document.getElementById('previewLeave').innerHTML = lEnabled
+        ? formatSampleText(lRaw)
+        : '<span class="text-dcMuted italic">（離開訊息目前為停用狀態）</span>';
+
+      document.getElementById('jsonOutput').textContent = JSON.stringify(buildPayload(), null, 2);
+    }
+
+    function saveSettings() {
+      const payload = buildPayload();
+      localStorage.setItem('dc_bot_settings_' + payload.guild_id, JSON.stringify(payload));
+      updatePreview();
+      const statusEl = document.getElementById('saveStatus');
+      statusEl.textContent = '✓ 已暫存至瀏覽器並更新 JSON';
+      setTimeout(() => (statusEl.textContent = ''), 2500);
+    }
+
+    function submitBug() {
+      const desc = document.getElementById('bugDesc').value.trim();
+      const statusEl = document.getElementById('bugStatus');
+      const preEl = document.getElementById('bugJsonPreview');
+
+      if (!desc) {
+        statusEl.className = 'text-sm text-rose-400';
+        statusEl.textContent = '請先填寫問題描述';
+        return;
+      }
+
+      const bugPayload = {
+        category: document.getElementById('bugCategory').value,
+        command: document.getElementById('bugCommand').value.trim() || '未填寫',
+        description: desc,
+        steps: document.getElementById('bugSteps').value.trim() || '未填寫'
+      };
+
+      statusEl.className = 'text-sm text-emerald-400';
+      statusEl.textContent = '✓ 已產生 Bug 回報資料（原型測試）';
+      preEl.classList.remove('hidden');
+      preEl.textContent = JSON.stringify(bugPayload, null, 2);
+    }
+
+    updatePreview();
+  </script>
+</body>
+</html>
