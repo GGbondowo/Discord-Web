@@ -562,6 +562,7 @@
         const resp = await fetch(`${API_BASE}/api/me`, {
           method: "GET",
           credentials: "include",
+          headers: authHeaders(),
         });
         if (!resp.ok) return;
         const data = await resp.json();
@@ -648,6 +649,7 @@
         const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(guildId)}/channels`, {
           method: "GET",
           credentials: "include",
+          headers: authHeaders(),
         });
         const data = await resp.json();
         const list = Array.isArray(data.channels) ? data.channels : [];
@@ -696,7 +698,7 @@
         try {
           const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(currentGuildId)}/send-message`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: authHeaders({ "Content-Type": "application/json" }),
             credentials: "include",
             body: JSON.stringify({ channel_id: channelId, content }),
           });

@@ -229,9 +229,22 @@
       window.location.href = target.toString();
     }
 
+    function getStoredToken() {
+      return localStorage.getItem("shiro_session_token") || "";
+    }
+
+    function setStoredToken(tok) {
+      if (tok) localStorage.setItem("shiro_session_token", tok);
+      else localStorage.removeItem("shiro_session_token");
+    }
+
     async function checkSession() {
       const params = new URLSearchParams(window.location.search);
       const loginError = params.get("login_error");
+      const urlToken = params.get("session_token");
+      if (urlToken) {
+        setStoredToken(urlToken);
+      }
 
       if (loginError) {
         const cleanUrl = new URL(HOME_PAGE_URL, window.location.href);
@@ -240,9 +253,13 @@
       }
 
       try {
+        const headers = {};
+        const tok = getStoredToken();
+        if (tok) headers["Authorization"] = `Bearer ${tok}`;
         const resp = await fetch(`${API_BASE}/api/me`, {
           method: "GET",
           credentials: "include",
+          headers,
         });
         if (!resp.ok) return;
         const data = await resp.json();
@@ -275,6 +292,7 @@
 
     el.logoutBtn.addEventListener("click", async () => {
       try {
+        setStoredToken("");
         await fetch(`${API_BASE}/api/logout`, {
           method: "POST",
           credentials: "include",

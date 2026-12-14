@@ -108,19 +108,30 @@ def _verify_session(token: str | None) -> dict | None:
 
 
 def _http_get_json(url: str, headers: dict) -> tuple[int, dict | list | None]:
-    req = urllib.request.Request(url, headers=headers, method="GET")
+    req_headers = dict(headers)
+    req_headers.setdefault("User-Agent", "DiscordBot (https://discord-web-ag31.onrender.com, 1.0)")
+    req = urllib.request.Request(url, headers=req_headers, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=12) as resp:
             status = resp.getcode() or 200
-            body = json.loads(resp.read().decode("utf-8"))
+            raw_text = resp.read().decode("utf-8")
+            try:
+                body = json.loads(raw_text)
+            except Exception as parse_err:
+                print(f"[HTTP GET JSON Parse Error] url={url} status={status} err={parse_err} raw={raw_text[:300]}", flush=True)
+                return status, None
             return status, body
     except urllib.error.HTTPError as exc:
+        raw_err = ""
         try:
-            err_body = json.loads(exc.read().decode("utf-8"))
+            raw_err = exc.read().decode("utf-8")
+            err_body = json.loads(raw_err)
         except Exception:
-            err_body = None
-        return exc.code, err_body
-    except Exception:
+            err_body = raw_err[:300]
+        print(f"[HTTP GET HTTPError] url={url} status={exc.code} body={err_body}", flush=True)
+        return exc.code, err_body if isinstance(err_body, (dict, list)) else None
+    except Exception as exc:
+        print(f"[HTTP GET Exception] url={url} err={exc}", flush=True)
         return 502, None
 
 
@@ -313,19 +324,22 @@ def _handle_oauth_callback(code: str = "", error: str = ""):
         fail_url = _with_query(FRONTEND_HOME_URL_BASE, {"login_error": "user_fetch_failed"})
         return RedirectResponse(url=fail_url, status_code=302)
 
+    session_obj = {
+        "user": user_info,
+        "guilds": managed_guilds,
+    }
+    signed_token = _sign_session(session_obj)
     success_url = _with_query(
         FRONTEND_SETTINGS_URL,
         {
             "auth": "success",
             "user_id": user_info.get("id") or None,
             "username": user_info.get("username") or None,
+            "session_token": signed_token,
         },
     )
     resp = RedirectResponse(url=success_url, status_code=302)
-    _set_session_cookie(resp, {
-        "user": user_info,
-        "guilds": managed_guilds,
-    })
+    _set_session_cookie(resp, session_obj)
     return resp
 
 
@@ -339,10 +353,24 @@ def health():
     return JSONResponse({"status": "ok"}, status_code=200)
 
 
+def _extract_session(request: Request) -> dict | None:
+    auth_header = request.headers.get("Authorization", "").strip()
+    bearer_token = None
+    if auth_header.lower().startswith("bearer "):
+        bearer_token = auth_header[7:].strip()
+    query_token = request.query_params.get("session_token") or request.query_params.get("token")
+    cookie_token = request.cookies.get(COOKIE_NAME)
+    for cand in (bearer_token, query_token, cookie_token):
+        if cand:
+            data = _verify_session(cand)
+            if data and data.get("user"):
+                return data
+    return None
+
+
 @app.get("/api/me")
 def api_me(request: Request):
-    token = request.cookies.get(COOKIE_NAME)
-    session_data = _verify_session(token)
+    session_data = _extract_session(request)
     if not session_data or not session_data.get("user"):
         return JSONResponse({"authenticated": False, "user": None, "guilds": []}, status_code=200)
     return JSONResponse({
@@ -482,6 +510,7 @@ async def send_guild_channel_message(guild_id: str, request: Request):
     if not safe_id:
         return JSONResponse({"ok": False, "error": "Invalid guild_id"}, status_code=400)
     if not BOT_TOKEN:
+        print("[Send Message] BOT_TOKEN not configured", flush=True)
         return JSONResponse({"ok": False, "error": "BOT_TOKEN not configured"}, status_code=500)
 
     try:
