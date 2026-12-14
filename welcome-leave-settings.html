@@ -36,7 +36,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
     }
 
@@ -47,7 +47,7 @@
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 18px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -73,12 +73,14 @@
       border: 1px solid var(--border);
       font-size: 0.88rem;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .user-chip img {
       width: 22px;
       height: 22px;
       border-radius: 50%;
+      flex-shrink: 0;
     }
 
     .topbar-right {
@@ -98,6 +100,8 @@
       border: 1px solid var(--warn-border);
       background: var(--warn-bg);
       color: var(--warn-text);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .status-badge.saved {
@@ -111,15 +115,18 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 15px;
+      padding: 8px 14px;
       border-radius: 9px;
       border: none;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       color: #fff;
       background: var(--primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.2;
       transition: background 0.15s ease;
     }
 
@@ -127,15 +134,70 @@
     button.secondary, a.btn-link.secondary { background: var(--secondary); }
     button.secondary:hover, a.btn-link.secondary:hover { background: var(--secondary-hover); }
 
+    /* 分頁列（Tabs） */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 10px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
     .section-title {
-      margin: 0 0 12px;
+      margin: 0;
       font-size: 1.08rem;
       font-weight: 700;
     }
 
+    .active-guild-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: #dce4f2;
+    }
+
+    /* 統一格式的伺服器卡片網格 */
     .guild-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 14px;
       margin-bottom: 24px;
     }
@@ -145,11 +207,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 16px;
+      height: 76px;
+      padding: 0 16px;
       border-radius: 12px;
       background: var(--card);
       border: 1px solid var(--border);
-      transition: border-color 0.15s ease, transform 0.12s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .guild-card.active {
@@ -162,19 +225,20 @@
       align-items: center;
       gap: 12px;
       min-width: 0;
+      flex: 1;
     }
 
     .guild-icon {
       width: 42px;
       height: 42px;
-      border-radius: 12px;
+      border-radius: 11px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.92rem;
       flex-shrink: 0;
       overflow: hidden;
     }
@@ -183,19 +247,32 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
+    }
+
+    .guild-text {
+      min-width: 0;
+      flex: 1;
     }
 
     .guild-name {
       font-weight: 600;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .guild-sub {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .guild-action {
+      flex-shrink: 0;
     }
 
     .notice-bar {
@@ -331,13 +408,22 @@
 
     <div id="noticeBar" class="notice-bar"></div>
 
-    <section>
-      <h2 class="section-title">你擁有管理權限的伺服器</h2>
+    <nav class="tabs-bar" aria-label="控制台分頁">
+      <button type="button" class="tab-btn active" id="tabServersBtn" data-tab="servers">伺服器列表</button>
+      <button type="button" class="tab-btn" id="tabSettingsBtn" data-tab="settings">訊息設定</button>
+    </nav>
+
+    <!-- 分頁 1：伺服器列表 -->
+    <section id="panelServers" class="tab-panel active">
+      <div class="section-header">
+        <h2 class="section-title">你擁有管理權限的伺服器</h2>
+        <div class="active-guild-pill" id="activeGuildBanner">目前選擇：尚未選擇</div>
+      </div>
       <div id="guildListGrid" class="guild-grid">
         <div class="guild-card">
           <div class="guild-meta">
             <div class="guild-icon">...</div>
-            <div>
+            <div class="guild-text">
               <div class="guild-name">載入伺服器清單中...</div>
               <div class="guild-sub">請稍候</div>
             </div>
@@ -346,101 +432,109 @@
       </div>
     </section>
 
-    <div id="settingsWorkspace" class="config-grid">
-      <div>
-        <section class="card">
-          <div class="card-header">
-            <h2>歡迎訊息設定</h2>
-            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
-              <input type="checkbox" id="welcomeEnabled" checked /> 啟用
-            </label>
-          </div>
+    <!-- 分頁 2：訊息設定 -->
+    <section id="panelSettings" class="tab-panel">
+      <div class="section-header">
+        <h2 class="section-title">歡迎與離開訊息設定</h2>
+        <button type="button" class="secondary" id="backToServersTabBtn">返回伺服器列表</button>
+      </div>
 
-          <div class="field">
-            <label for="guildSelect">目前設定伺服器</label>
-            <select id="guildSelect">
-              <option value="1539462699967193098" selected>Cat Is Thinking (1539462699967193098)</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="welcomeChannel">發送頻道</label>
-            <select id="welcomeChannel">
-              <option value="">載入聊天室中...</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="welcomeHeader">標題文字</label>
-            <input type="text" id="welcomeHeader" value="歡迎" />
-          </div>
-
-          <div class="field">
-            <label for="welcomeMessage">歡迎訊息內容</label>
-            <textarea id="welcomeMessage">歡迎 {user} 加入 {server}！你是第 {member_count} 位成員。</textarea>
-          </div>
-
-          <div class="field">
-            <label for="welcomeBanner">歡迎大圖上傳（顯示於歡迎 UI 下方）</label>
-            <input type="file" id="welcomeBanner" accept="image/*" />
-            <div class="actions" style="margin-top:8px;">
-              <button type="button" class="secondary" id="clearBannerBtn">清除大圖</button>
+      <div id="settingsWorkspace" class="config-grid">
+        <div>
+          <section class="card">
+            <div class="card-header">
+              <h2>歡迎訊息設定</h2>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
+                <input type="checkbox" id="welcomeEnabled" checked /> 啟用
+              </label>
             </div>
-          </div>
 
-          <div class="actions">
-            <button type="button" class="save-settings-btn">儲存設定</button>
-            <span class="unsaved-hint save-state-note">尚未儲存</span>
-          </div>
-        </section>
+            <div class="field">
+              <label for="guildSelect">目前設定伺服器</label>
+              <select id="guildSelect">
+                <option value="1539462699967193098" selected>Cat Is Thinking (1539462699967193098)</option>
+              </select>
+            </div>
 
-        <section class="card">
-          <div class="card-header">
-            <h2>離開訊息設定</h2>
-            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
-              <input type="checkbox" id="leaveEnabled" checked /> 啟用
-            </label>
-          </div>
+            <div class="field">
+              <label for="welcomeChannel">發送頻道</label>
+              <select id="welcomeChannel">
+                <option value="">載入聊天室中...</option>
+              </select>
+            </div>
 
-          <div class="field">
-            <label for="leaveChannel">發送頻道</label>
-            <select id="leaveChannel">
-              <option value="">載入聊天室中...</option>
-            </select>
-          </div>
+            <div class="field">
+              <label for="welcomeHeader">標題文字</label>
+              <input type="text" id="welcomeHeader" value="歡迎" />
+            </div>
 
-          <div class="field">
-            <label for="leaveMessage">離開訊息內容</label>
-            <textarea id="leaveMessage">{user} 離開了 {server}。</textarea>
-          </div>
+            <div class="field">
+              <label for="welcomeMessage">歡迎訊息內容</label>
+              <textarea id="welcomeMessage">歡迎 {user} 加入 {server}！你是第 {member_count} 位成員。</textarea>
+            </div>
 
-          <div class="actions">
-            <button type="button" class="save-settings-btn">儲存設定</button>
-            <span class="unsaved-hint save-state-note">尚未儲存</span>
-          </div>
-        </section>
+            <div class="field">
+              <label for="welcomeBanner">歡迎大圖上傳（顯示於歡迎 UI 下方）</label>
+              <input type="file" id="welcomeBanner" accept="image/*" />
+              <div class="actions" style="margin-top:8px;">
+                <button type="button" class="secondary" id="clearBannerBtn">清除大圖</button>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="save-settings-btn">儲存設定</button>
+              <span class="unsaved-hint save-state-note">尚未儲存</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2>離開訊息設定</h2>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);">
+                <input type="checkbox" id="leaveEnabled" checked /> 啟用
+              </label>
+            </div>
+
+            <div class="field">
+              <label for="leaveChannel">發送頻道</label>
+              <select id="leaveChannel">
+                <option value="">載入聊天室中...</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="leaveMessage">離開訊息內容</label>
+              <textarea id="leaveMessage">{user} 離開了 {server}。</textarea>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="save-settings-btn">儲存設定</button>
+              <span class="unsaved-hint save-state-note">尚未儲存</span>
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <section class="card">
+            <div class="card-header">
+              <h2>歡迎訊息 UI 預覽</h2>
+            </div>
+            <div class="preview-box">
+              <div id="previewWelcomeHeader" class="preview-title">歡迎</div>
+              <div id="previewWelcomeBody" class="preview-body">歡迎 @新成員 加入 Cat Is Thinking！你是第 128 位成員。</div>
+              <img id="previewWelcomeBanner" class="preview-banner" alt="歡迎大圖預覽" />
+            </div>
+
+            <div class="card-header" style="margin-top:18px;">
+              <h2>離開訊息預覽</h2>
+            </div>
+            <div class="preview-box" style="margin-bottom:0;">
+              <div id="previewLeaveBody" class="preview-body">@新成員 離開了 Cat Is Thinking。</div>
+            </div>
+          </section>
+        </div>
       </div>
-
-      <div>
-        <section class="card">
-          <div class="card-header">
-            <h2>歡迎訊息 UI 預覽</h2>
-          </div>
-          <div class="preview-box">
-            <div id="previewWelcomeHeader" class="preview-title">歡迎</div>
-            <div id="previewWelcomeBody" class="preview-body">歡迎 @新成員 加入 Cat Is Thinking！你是第 128 位成員。</div>
-            <img id="previewWelcomeBanner" class="preview-banner" alt="歡迎大圖預覽" />
-          </div>
-
-          <div class="card-header" style="margin-top:18px;">
-            <h2>離開訊息預覽</h2>
-          </div>
-          <div class="preview-box" style="margin-bottom:0;">
-            <div id="previewLeaveBody" class="preview-body">@新成員 離開了 Cat Is Thinking。</div>
-          </div>
-        </section>
-      </div>
-    </div>
+    </section>
   </div>
 
   <script>
@@ -479,6 +573,12 @@
       backHomeBtn: document.getElementById("backHomeBtn"),
       logoutBtn: document.getElementById("logoutBtn"),
       noticeBar: document.getElementById("noticeBar"),
+      tabServersBtn: document.getElementById("tabServersBtn"),
+      tabSettingsBtn: document.getElementById("tabSettingsBtn"),
+      panelServers: document.getElementById("panelServers"),
+      panelSettings: document.getElementById("panelSettings"),
+      backToServersTabBtn: document.getElementById("backToServersTabBtn"),
+      activeGuildBanner: document.getElementById("activeGuildBanner"),
       guildListGrid: document.getElementById("guildListGrid"),
       notes: Array.from(document.querySelectorAll(".save-state-note")),
       saveButtons: Array.from(document.querySelectorAll(".save-settings-btn")),
@@ -497,6 +597,18 @@
       previewWelcomeBanner: document.getElementById("previewWelcomeBanner"),
       previewLeaveBody: document.getElementById("previewLeaveBody"),
     };
+
+    function switchTab(tabName) {
+      const isSettings = tabName === "settings";
+      els.tabServersBtn.classList.toggle("active", !isSettings);
+      els.tabSettingsBtn.classList.toggle("active", isSettings);
+      els.panelServers.classList.toggle("active", !isSettings);
+      els.panelSettings.classList.toggle("active", isSettings);
+    }
+
+    function updateActiveGuildBanner() {
+      els.activeGuildBanner.textContent = `目前設定伺服器：${currentGuildName || currentGuildId}`;
+    }
 
     function storageKeyFor(guildId) {
       return `discord_web_guild_config_${guildId}`;
@@ -520,8 +632,9 @@
     }
 
     function renderGuildCards(guilds) {
+      updateActiveGuildBanner();
       if (!Array.isArray(guilds) || guilds.length === 0) {
-        els.guildListGrid.innerHTML = `<div class="guild-card"><div class="guild-name">找不到擁有管理權限的伺服器</div></div>`;
+        els.guildListGrid.innerHTML = `<div class="guild-card"><div class="guild-meta"><div class="guild-text"><div class="guild-name">找不到擁有管理權限的伺服器</div></div></div></div>`;
         return;
       }
       els.guildListGrid.innerHTML = "";
@@ -529,8 +642,9 @@
         const gid = String(g.id);
         const gname = String(g.name || gid);
         const joined = g.bot_joined !== false;
+        const isCurrent = gid === currentGuildId;
         const card = document.createElement("div");
-        card.className = `guild-card${gid === currentGuildId ? " active" : ""}`;
+        card.className = `guild-card${isCurrent ? " active" : ""}`;
 
         const initial = gname.slice(0, 2).toUpperCase();
         const iconHtml = g.icon_url
@@ -538,18 +652,18 @@
           : initial;
 
         const actionHtml = joined
-          ? `<button type="button" class="${gid === currentGuildId ? "" : "secondary"} select-guild-btn" data-gid="${gid}">${gid === currentGuildId ? "設定中" : "開始設定"}</button>`
+          ? `<button type="button" class="${isCurrent ? "" : "secondary"} select-guild-btn" data-gid="${gid}">${isCurrent ? "設定中" : "開始設定"}</button>`
           : `<a class="btn-link" href="${buildInviteUrl(gid)}" target="_blank" rel="noopener">邀請機器人</a>`;
 
         card.innerHTML = `
           <div class="guild-meta">
             <div class="guild-icon">${iconHtml}</div>
-            <div style="min-width:0;">
+            <div class="guild-text">
               <div class="guild-name" title="${gname}">${gname}</div>
               <div class="guild-sub">${joined ? "機器人已加入" : "尚未加入機器人"}</div>
             </div>
           </div>
-          <div>${actionHtml}</div>
+          <div class="guild-action">${actionHtml}</div>
         `;
         els.guildListGrid.appendChild(card);
       }
@@ -564,7 +678,8 @@
           els.guildSelect.value = currentGuildId;
           renderGuildCards(managedGuildsCache);
           await loadSavedSettings();
-          showNotice(`已切換至伺服器「${currentGuildName}」。`);
+          switchTab("settings");
+          showNotice(`已進入「${currentGuildName}」設定分頁。`);
         });
       });
     }
@@ -669,6 +784,7 @@
         }
         if (typeof data.leave.message === "string") els.leaveMessage.value = data.leave.message;
       }
+      updateActiveGuildBanner();
       updatePreviews();
       setSaveState(true);
     }
@@ -817,6 +933,10 @@
         window.location.replace("./?login_error=network_error");
       }
     }
+
+    els.tabServersBtn.addEventListener("click", () => switchTab("servers"));
+    els.tabSettingsBtn.addEventListener("click", () => switchTab("settings"));
+    els.backToServersTabBtn.addEventListener("click", () => switchTab("servers"));
 
     els.backHomeBtn.addEventListener("click", () => {
       window.location.href = "./";
