@@ -124,32 +124,85 @@ def _http_get_json(url: str, headers: dict) -> tuple[int, dict | list | None]:
         return 502, None
 
 
-def _exchange_code_for_token(code: str) -> tuple[bool, dict | str]:
-    if not CLIENT_ID or not CLIENT_SECRET or not REDIRECT_URI:
-        return False, "OAuth environment variables not configured"
-
-    data = urllib.parse.urlencode({
-        "client_id": CLIENT_ID,
-        "client_secret": CLIENT_SECRET,
-        "grant_type": "authorization_code",
-        "code": code,
-        "redirect_uri": REDIRECT_URI,
-    }).encode("utf-8")
-
+def _http_post_form_json(url: str, form_fields: dict) -> tuple[int, dict | str]:
+    data = urllib.parse.urlencode(form_fields).encode("utf-8")
     req = urllib.request.Request(
-        "https://discord.com/api/oauth2/token",
+        url,
         data=data,
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "ShiroBotAuth/1.0 (+https://discord-web-ag31.onrender.com)",
+        },
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            token_json = json.loads(resp.read().decode("utf-8"))
-            if not isinstance(token_json, dict) or not token_json.get("access_token"):
-                return False, "Missing access_token in response"
-            return True, token_json
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            status = resp.getcode() or 200
+            raw = resp.read().decode("utf-8")
+            try:
+                return status, json.loads(raw)
+            except Exception:
+                return status, raw
+    except urllib.error.HTTPError as exc:
+        try:
+            raw_err = exc.read().decode("utf-8")
+            try:
+                return exc.code, json.loads(raw_err)
+            except Exception:
+                return exc.code, raw_err
+        except Exception:
+            return exc.code, str(exc)
     except Exception as exc:
-        return False, f"Token exchange failed: {exc}"
+        return 502, str(exc)
+
+
+def _http_post_json(url: str, headers: dict, payload: dict) -> tuple[int, dict | str]:
+    req_headers = dict(headers)
+    req_headers["Content-Type"] = "application/json"
+    req_headers.setdefault("User-Agent", "ShiroBotAuth/1.0 (+https://discord-web-ag31.onrender.com)")
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers=req_headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            status = resp.getcode() or 200
+            raw = resp.read().decode("utf-8")
+            try:
+                return status, json.loads(raw)
+            except Exception:
+                return status, raw
+    except urllib.error.HTTPError as exc:
+        try:
+            raw_err = exc.read().decode("utf-8")
+            try:
+                return exc.code, json.loads(raw_err)
+            except Exception:
+                return exc.code, raw_err
+        except Exception:
+            return exc.code, str(exc)
+    except Exception as exc:
+        return 502, str(exc)
+
+
+def _exchange_code_for_token(code: str) -> tuple[bool, dict | str]:
+    if not CLIENT_ID or not CLIENT_SECRET or not REDIRECT_URI:
+        print(f"[OAuth Config Missing] has_id={bool(CLIENT_ID)} has_secret={bool(CLIENT_SECRET)} has_redirect={bool(REDIRECT_URI)}", flush=True)
+        return False, "oauth_env_missing"
+
+    status, body = _http_post_form_json(
+        "https://discord.com/api/oauth2/token",
+        {
+            "client_id": CLIENT_ID,
+            "client_secret": CLIENT_SECRET,
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": REDIRECT_URI,
+        },
+    )
+    if status != 200 or not isinstance(body, dict) or not body.get("access_token"):
+        err_code = body.get("error") if isinstance(body, dict) else "bad_response"
+        print(f"[OAuth Token Exchange Failed] status={status} err={err_code} body={body} redirect_uri={REDIRECT_URI}", flush=True)
+        return False, f"status_{status}_{err_code}"
+    return True, body
 
 
 def _fetch_user_and_guilds(access_token: str) -> tuple[dict | None, list]:
@@ -250,7 +303,8 @@ def _handle_oauth_callback(code: str = "", error: str = ""):
 
     ok, result = _exchange_code_for_token(auth_code)
     if not ok or not isinstance(result, dict):
-        fail_url = _with_query(FRONTEND_HOME_URL_BASE, {"login_error": "token_exchange_failed"})
+        err_detail = result if isinstance(result, str) else "unknown"
+        fail_url = _with_query(FRONTEND_HOME_URL_BASE, {"login_error": f"token_exchange_failed:{err_detail}"})
         return RedirectResponse(url=fail_url, status_code=302)
 
     access_token = str(result.get("access_token", ""))
@@ -388,6 +442,83 @@ async def guild_config_endpoint(guild_id: str, request: Request):
 
     saved = _save_guild_config(safe_id, body)
     return JSONResponse({"ok": True, "guild_id": safe_id, "config": saved}, status_code=200)
+
+
+
+
+@app.get("/api/guilds/{guild_id}/channels")
+def list_guild_channels(guild_id: str):
+    safe_id = _safe_guild_id(guild_id)
+    if not safe_id:
+        return JSONResponse({"error": "Invalid guild_id", "channels": []}, status_code=400)
+    if not BOT_TOKEN:
+        return JSONResponse({"error": "BOT_TOKEN not configured", "channels": []}, status_code=200)
+
+    status, raw = _http_get_json(
+        f"https://discord.com/api/guilds/{safe_id}/channels",
+        {"Authorization": f"Bot {BOT_TOKEN}"},
+    )
+    if status != 200 or not isinstance(raw, list):
+        return JSONResponse({"error": f"Failed to fetch channels (HTTP {status})", "channels": []}, status_code=502)
+
+    text_channels = []
+    for ch in raw:
+        if not isinstance(ch, dict):
+            continue
+        if ch.get("type") in (0, 5):
+            text_channels.append({
+                "id": str(ch.get("id", "")),
+                "name": ch.get("name", ""),
+                "type": ch.get("type", 0),
+                "position": ch.get("position", 0),
+            })
+    text_channels.sort(key=lambda item: item.get("position", 0))
+    return JSONResponse({"channels": text_channels}, status_code=200)
+
+
+@app.post("/api/guilds/{guild_id}/send-message")
+async def send_guild_channel_message(guild_id: str, request: Request):
+    safe_id = _safe_guild_id(guild_id)
+    if not safe_id:
+        return JSONResponse({"ok": False, "error": "Invalid guild_id"}, status_code=400)
+    if not BOT_TOKEN:
+        return JSONResponse({"ok": False, "error": "BOT_TOKEN not configured"}, status_code=500)
+
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = None
+    if not isinstance(payload, dict):
+        return JSONResponse({"ok": False, "error": "Invalid JSON payload"}, status_code=400)
+
+    channel_id = _safe_guild_id(payload.get("channel_id", ""))
+    content = str(payload.get("content", "")).strip()
+    if not channel_id:
+        return JSONResponse({"ok": False, "error": "請選擇聊天室"}, status_code=400)
+    if not content:
+        return JSONResponse({"ok": False, "error": "請輸入訊息內容"}, status_code=400)
+    if len(content) > 2000:
+        return JSONResponse({"ok": False, "error": "訊息長度不可超過 2000 字"}, status_code=400)
+
+    status, resp_body = _http_post_json(
+        f"https://discord.com/api/channels/{channel_id}/messages",
+        {"Authorization": f"Bot {BOT_TOKEN}"},
+        {"content": content},
+    )
+    if status not in (200, 201):
+        return JSONResponse({
+            "ok": False,
+            "error": f"Discord 發送失敗（HTTP {status}）",
+            "detail": resp_body,
+        }, status_code=502)
+
+    msg_id = resp_body.get("id") if isinstance(resp_body, dict) else None
+    return JSONResponse({
+        "ok": True,
+        "guild_id": safe_id,
+        "channel_id": channel_id,
+        "message_id": msg_id,
+    }, status_code=200)
 
 
 if __name__ == "__main__":

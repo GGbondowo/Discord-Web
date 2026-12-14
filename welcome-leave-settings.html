@@ -238,6 +238,26 @@
 
     <div class="grid">
       <div>
+                <section class="card">
+          <div class="card-header">
+            <h2>直接發送訊息到聊天室</h2>
+          </div>
+          <div class="field">
+            <label for="directSendChannel">選擇聊天室</label>
+            <select id="directSendChannel">
+              <option value="">載入聊天室中...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="directSendContent">訊息內容</label>
+            <textarea id="directSendContent" placeholder="輸入要發送到該聊天室的訊息..."></textarea>
+          </div>
+          <div class="actions">
+            <button type="button" id="directSendBtn">發送訊息</button>
+            <span id="directSendStatus" class="muted"></span>
+          </div>
+        </section>
+
         <section class="card">
           <div class="card-header">
             <h2>歡迎訊息設定</h2>
@@ -617,6 +637,84 @@
         e.returnValue = "";
       }
     });
+
+
+    async function loadChannelsForGuild(guildId) {
+      const chSelect = document.getElementById("directSendChannel");
+      const statusEl = document.getElementById("directSendStatus");
+      if (!chSelect) return;
+      chSelect.innerHTML = `<option value="">載入聊天室中...</option>`;
+      try {
+        const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(guildId)}/channels`, {
+          method: "GET",
+          credentials: "include",
+        });
+        const data = await resp.json();
+        const list = Array.isArray(data.channels) ? data.channels : [];
+        if (!resp.ok || list.length === 0) {
+          chSelect.innerHTML = `<option value="">找不到可用聊天室</option>`;
+          if (statusEl && data && data.error) statusEl.textContent = data.error;
+          return;
+        }
+        chSelect.innerHTML = "";
+        for (const c of list) {
+          const opt = document.createElement("option");
+          opt.value = String(c.id);
+          opt.textContent = `# ${c.name}`;
+          chSelect.appendChild(opt);
+        }
+        if (statusEl) statusEl.textContent = `已載入 ${list.length} 個聊天室`;
+      } catch (e) {
+        chSelect.innerHTML = `<option value="">載入聊天室失敗</option>`;
+        if (statusEl) statusEl.textContent = e.message;
+      }
+    }
+
+    const origLoadSaved = loadSavedSettings;
+    loadSavedSettings = async function () {
+      await origLoadSaved();
+      await loadChannelsForGuild(currentGuildId);
+    };
+
+    const directSendBtn = document.getElementById("directSendBtn");
+    if (directSendBtn) {
+      directSendBtn.addEventListener("click", async () => {
+        const chSelect = document.getElementById("directSendChannel");
+        const contentEl = document.getElementById("directSendContent");
+        const statusEl = document.getElementById("directSendStatus");
+        const channelId = chSelect ? chSelect.value : "";
+        const content = contentEl ? contentEl.value.trim() : "";
+        if (!channelId) {
+          showNotice("請先選擇要發送的聊天室。");
+          return;
+        }
+        if (!content) {
+          showNotice("請先輸入要發送的訊息內容。");
+          return;
+        }
+        directSendBtn.disabled = true;
+        try {
+          const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(currentGuildId)}/send-message`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ channel_id: channelId, content }),
+          });
+          const data = await resp.json();
+          if (resp.ok && data.ok) {
+            if (contentEl) contentEl.value = "";
+            if (statusEl) statusEl.textContent = "已發送";
+            showNotice(`已成功發送訊息至頻道 ${channelId}。`);
+          } else {
+            showNotice(`發送失敗：${data.error || resp.status}`);
+          }
+        } catch (err) {
+          showNotice(`發送錯誤：${err.message}`);
+        } finally {
+          directSendBtn.disabled = false;
+        }
+      });
+    }
 
     updatePreviews();
     loadSavedSettings();
