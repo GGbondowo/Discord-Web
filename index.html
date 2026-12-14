@@ -471,8 +471,8 @@
   </section>
 
   <script>
-    // 填入你的真實後端 API 網址，例如 'https://your-backend.example.com'
-    const API_BASE = 'http://localhost:8000';
+    // 請將下方網址替換為你的 Render 後端網址（結尾不要加斜線），例如：'https://shiro-bot-auth-api.onrender.com'
+    const API_BASE = 'https://YOUR-RENDER-SERVICE-URL.onrender.com';
     const CLIENT_ID_STORAGE_KEY = 'shiro_bot_client_id_v1';
     const CONFIG_STORAGE_PREFIX = 'shiro_bot_guild_cfg_v1_';
 
@@ -569,7 +569,7 @@
       } catch (e) {
         currentUser = null;
         adminGuilds = [];
-        errEl.textContent = `無法連線至登入後端（${API_BASE}），請確認後端服務已啟動且 CORS 設定正確。`;
+        errEl.textContent = `無法連線至登入後端（${API_BASE}），請確認 Render 服務已啟動且 API_BASE 已替換為正確網址。`;
         errEl.classList.remove('hidden');
         return false;
       }

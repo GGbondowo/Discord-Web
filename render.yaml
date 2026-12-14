@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: shiro-bot-auth-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn auth_api:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: DISCORD_REDIRECT_URI
+        sync: false
+      - key: FRONTEND_URL
+        value: https://ggbondowo.github.io/Discord-Web/
+      - key: BOT_TOKEN
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
