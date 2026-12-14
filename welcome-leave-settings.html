@@ -134,7 +134,6 @@
     button.secondary, a.btn-link.secondary { background: var(--secondary); }
     button.secondary:hover, a.btn-link.secondary:hover { background: var(--secondary-hover); }
 
-    /* 分頁列（Tabs） */
     .tabs-bar {
       display: flex;
       align-items: center;
@@ -194,7 +193,6 @@
       color: #dce4f2;
     }
 
-    /* 統一格式的伺服器卡片網格 */
     .guild-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
@@ -344,6 +342,11 @@
       resize: vertical;
     }
 
+    .bug-textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -363,6 +366,14 @@
       color: var(--ok-text);
       font-weight: 600;
     }
+
+    .bug-status-msg {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .bug-status-msg.ok { color: var(--ok-text); }
+    .bug-status-msg.err { color: #fca5a5; }
 
     .preview-box {
       background: #0d111a;
@@ -411,13 +422,14 @@
     <nav class="tabs-bar" aria-label="控制台分頁">
       <button type="button" class="tab-btn active" id="tabServersBtn" data-tab="servers">伺服器列表</button>
       <button type="button" class="tab-btn" id="tabSettingsBtn" data-tab="settings">訊息設定</button>
+      <button type="button" class="tab-btn" id="tabBugBtn" data-tab="bug">Bug 回報</button>
     </nav>
 
     <!-- 分頁 1：伺服器列表 -->
     <section id="panelServers" class="tab-panel active">
       <div class="section-header">
         <h2 class="section-title">你擁有管理權限的伺服器</h2>
-        <div class="active-guild-pill" id="activeGuildBanner">目前選擇：尚未選擇</div>
+        <div class="active-guild-pill" id="activeGuildBanner">目前設定伺服器：尚未選擇</div>
       </div>
       <div id="guildListGrid" class="guild-grid">
         <div class="guild-card">
@@ -535,6 +547,30 @@
         </div>
       </div>
     </section>
+
+    <!-- 分頁 3：Bug 回報 -->
+    <section id="panelBug" class="tab-panel">
+      <div class="section-header">
+        <h2 class="section-title">Bug 回報</h2>
+        <button type="button" class="secondary" id="backToServersFromBugBtn">返回伺服器列表</button>
+      </div>
+
+      <section class="card" style="max-width:720px;">
+        <div class="card-header">
+          <h2>回報問題至 shirobb520@gmail.com</h2>
+        </div>
+
+        <div class="field">
+          <label for="bugReportInput">請描述你遇到的 Bug 或問題</label>
+          <textarea id="bugReportInput" class="bug-textarea" placeholder="請輸入詳細的問題說明、發生步驟或錯誤訊息..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="sendBugBtn">送出</button>
+          <span id="bugStatusMsg" class="bug-status-msg"></span>
+        </div>
+      </section>
+    </section>
   </div>
 
   <script>
@@ -560,6 +596,7 @@
     const urlParams = new URLSearchParams(window.location.search);
     let currentGuildId = (urlParams.get("guild_id") || "1539462699967193098").trim();
     let currentGuildName = (urlParams.get("guild_name") || "Cat Is Thinking").trim();
+    let currentUserName = "";
     let managedGuildsCache = [];
     let botClientId = "";
 
@@ -575,9 +612,12 @@
       noticeBar: document.getElementById("noticeBar"),
       tabServersBtn: document.getElementById("tabServersBtn"),
       tabSettingsBtn: document.getElementById("tabSettingsBtn"),
+      tabBugBtn: document.getElementById("tabBugBtn"),
       panelServers: document.getElementById("panelServers"),
       panelSettings: document.getElementById("panelSettings"),
+      panelBug: document.getElementById("panelBug"),
       backToServersTabBtn: document.getElementById("backToServersTabBtn"),
+      backToServersFromBugBtn: document.getElementById("backToServersFromBugBtn"),
       activeGuildBanner: document.getElementById("activeGuildBanner"),
       guildListGrid: document.getElementById("guildListGrid"),
       notes: Array.from(document.querySelectorAll(".save-state-note")),
@@ -596,14 +636,18 @@
       previewWelcomeBody: document.getElementById("previewWelcomeBody"),
       previewWelcomeBanner: document.getElementById("previewWelcomeBanner"),
       previewLeaveBody: document.getElementById("previewLeaveBody"),
+      bugReportInput: document.getElementById("bugReportInput"),
+      sendBugBtn: document.getElementById("sendBugBtn"),
+      bugStatusMsg: document.getElementById("bugStatusMsg"),
     };
 
     function switchTab(tabName) {
-      const isSettings = tabName === "settings";
-      els.tabServersBtn.classList.toggle("active", !isSettings);
-      els.tabSettingsBtn.classList.toggle("active", isSettings);
-      els.panelServers.classList.toggle("active", !isSettings);
-      els.panelSettings.classList.toggle("active", isSettings);
+      els.tabServersBtn.classList.toggle("active", tabName === "servers");
+      els.tabSettingsBtn.classList.toggle("active", tabName === "settings");
+      els.tabBugBtn.classList.toggle("active", tabName === "bug");
+      els.panelServers.classList.toggle("active", tabName === "servers");
+      els.panelSettings.classList.toggle("active", tabName === "settings");
+      els.panelBug.classList.toggle("active", tabName === "bug");
     }
 
     function updateActiveGuildBanner() {
@@ -907,6 +951,7 @@
         }
 
         const displayName = data.user.global_name || data.user.username || "Discord 用戶";
+        currentUserName = displayName;
         els.userChip.innerHTML = data.user.avatar_url
           ? `<img src="${data.user.avatar_url}" alt="${displayName}" /><span>${displayName}</span>`
           : `<span>${displayName}</span>`;
@@ -934,9 +979,53 @@
       }
     }
 
+    async function submitBugReport() {
+      const text = (els.bugReportInput.value || "").trim();
+      if (!text) {
+        els.bugStatusMsg.textContent = "請先輸入 Bug 內容再送出。";
+        els.bugStatusMsg.className = "bug-status-msg err";
+        return;
+      }
+
+      els.sendBugBtn.disabled = true;
+      els.bugStatusMsg.textContent = "傳送中...";
+      els.bugStatusMsg.className = "bug-status-msg";
+
+      try {
+        const resp = await fetch(`${API_BASE}/api/bug-report`, {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          credentials: "include",
+          body: JSON.stringify({
+            message: text,
+            guild_id: currentGuildId,
+            guild_name: currentGuildName,
+            reporter: currentUserName,
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok) {
+          els.bugReportInput.value = "";
+          els.bugStatusMsg.textContent = "已送出至 shirobb520@gmail.com！";
+          els.bugStatusMsg.className = "bug-status-msg ok";
+        } else {
+          els.bugStatusMsg.textContent = data.error || `送出失敗（HTTP ${resp.status}）`;
+          els.bugStatusMsg.className = "bug-status-msg err";
+        }
+      } catch (e) {
+        els.bugStatusMsg.textContent = "網路連線錯誤，無法送出 Bug 回報。";
+        els.bugStatusMsg.className = "bug-status-msg err";
+      } finally {
+        els.sendBugBtn.disabled = false;
+      }
+    }
+
     els.tabServersBtn.addEventListener("click", () => switchTab("servers"));
     els.tabSettingsBtn.addEventListener("click", () => switchTab("settings"));
+    els.tabBugBtn.addEventListener("click", () => switchTab("bug"));
     els.backToServersTabBtn.addEventListener("click", () => switchTab("servers"));
+    els.backToServersFromBugBtn.addEventListener("click", () => switchTab("servers"));
+    els.sendBugBtn.addEventListener("click", submitBugReport);
 
     els.backHomeBtn.addEventListener("click", () => {
       window.location.href = "./";

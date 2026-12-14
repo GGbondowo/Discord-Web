@@ -525,6 +525,97 @@ async def send_guild_channel_message(guild_id: str, request: Request):
     }, status_code=200)
 
 
+
+BUG_REPORT_EMAIL = "shirobb520@gmail.com"
+SMTP_HOST = os.environ.get("SMTP_HOST", "").strip()
+SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
+SMTP_USER = os.environ.get("SMTP_USER", "").strip()
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "").strip()
+SMTP_FROM = os.environ.get("SMTP_FROM", SMTP_USER or BUG_REPORT_EMAIL).strip()
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "").strip()
+
+
+def _send_bug_email_now(subject: str, body_text: str) -> tuple[bool, str]:
+    if RESEND_API_KEY:
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=json.dumps({
+                "from": SMTP_FROM,
+                "to": [BUG_REPORT_EMAIL],
+                "subject": subject,
+                "text": body_text,
+            }).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {RESEND_API_KEY}",
+                "Content-Type": "application/json",
+                "User-Agent": "ShiroBotBugMailer/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                if 200 <= (resp.getcode() or 200) < 300:
+                    return True, ""
+                return False, f"Resend HTTP {resp.getcode()}"
+        except Exception as exc:
+            return False, str(exc)
+
+    if SMTP_HOST and SMTP_USER and SMTP_PASSWORD:
+        import smtplib
+        from email.message import EmailMessage
+
+        msg = EmailMessage()
+        msg["From"] = SMTP_FROM
+        msg["To"] = BUG_REPORT_EMAIL
+        msg["Subject"] = subject
+        msg.set_content(body_text)
+        try:
+            with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=12) as server:
+                server.starttls()
+                server.login(SMTP_USER, SMTP_PASSWORD)
+                server.send_message(msg)
+            return True, ""
+        except Exception as exc:
+            return False, str(exc)
+
+    return False, "尚未設定寄信服務（請在 Render 設定 RESEND_API_KEY 或 SMTP_HOST / SMTP_USER / SMTP_PASSWORD）"
+
+
+@app.api_route("/api/bug-report", methods=["POST", "OPTIONS"])
+async def submit_bug_report_endpoint(request: Request):
+    if request.method == "OPTIONS":
+        return Response(status_code=204)
+
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = None
+    if not isinstance(payload, dict):
+        return JSONResponse({"ok": False, "error": "無效的請求格式"}, status_code=400)
+
+    message = str(payload.get("message", "")).strip()
+    if not message:
+        return JSONResponse({"ok": False, "error": "請輸入 Bug 內容"}, status_code=400)
+
+    guild_id = _safe_guild_id(payload.get("guild_id", ""))
+    guild_name = str(payload.get("guild_name", "")).strip()
+    reporter = str(payload.get("reporter", "")).strip()
+
+    subject = f"[Shiro Bot Bug 回報] {guild_name or guild_id or '未指定伺服器'}"
+    body_lines = [
+        f"回報者：{reporter or '匿名'}",
+        f"伺服器：{guild_name or '-'} ({guild_id or '-'})",
+        "------------------------",
+        message,
+    ]
+    sent, err = _send_bug_email_now(subject, "\n".join(body_lines))
+    if not sent:
+        print(f"[Bug Report Mail Error] to={BUG_REPORT_EMAIL} err={err}", flush=True)
+        return JSONResponse({"ok": False, "error": err}, status_code=500)
+
+    return JSONResponse({"ok": True, "to": BUG_REPORT_EMAIL}, status_code=200)
+
+
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", "5000"))
