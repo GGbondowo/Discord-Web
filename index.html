@@ -26,7 +26,6 @@
   </script>
 </head>
 <body class="bg-dcBg text-dcText min-h-screen flex flex-col selection:bg-dcBlurple selection:text-white">
-  <!-- 頂部導覽列 -->
   <header class="bg-dcDark border-b border-white/10 px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
     <button type="button" onclick="goLanding()" class="flex items-center gap-3 text-left cursor-pointer">
       <img
@@ -58,7 +57,6 @@
         開始設定
       </button>
 
-      <!-- 已登入狀態資訊 -->
       <div id="userBar" class="hidden items-center gap-2.5">
         <div class="flex items-center gap-2 bg-dcCard border border-white/10 rounded-full pl-1.5 pr-3 py-1">
           <img
@@ -80,7 +78,6 @@
     </div>
   </header>
 
-  <!-- 1. 首頁（含「開始設定」按鈕） -->
   <section id="landingView" class="flex-1 flex items-center justify-center px-6 py-12 bg-dcBg">
     <div class="max-w-4xl w-full space-y-10">
       <div class="bg-dcCard border border-white/10 rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center gap-8">
@@ -135,7 +132,6 @@
     </div>
   </section>
 
-  <!-- 2. Discord 登入畫面 -->
   <section id="loginView" class="hidden flex-1 items-center justify-center p-6 bg-dcBg">
     <div class="w-full max-w-md bg-dcCard border border-white/10 rounded-2xl p-7 text-center space-y-5">
       <img
@@ -161,19 +157,10 @@
         <span>使用 Discord 登入</span>
       </button>
 
-      <div class="pt-3 border-t border-white/10">
-        <button
-          type="button"
-          onclick="mockDiscordLogin()"
-          class="text-xs text-dcMuted hover:text-dcText underline cursor-pointer"
-        >
-          前端原型預覽：模擬已登入 Discord（顯示管理員伺服器）
-        </button>
-      </div>
+      <p id="authErrorMsg" class="hidden text-xs text-rose-400"></p>
     </div>
   </section>
 
-  <!-- 3. 擁有管理員權限的伺服器列表 -->
   <section id="guildsView" class="hidden flex-1 px-6 py-8 max-w-5xl w-full mx-auto space-y-6 bg-dcBg">
     <div class="bg-dcCard border border-white/10 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
@@ -197,9 +184,7 @@
     <div id="adminGuildsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
   </section>
 
-  <!-- 4. 伺服器設定控制台（歡迎訊息、離開訊息、BUG 回報） -->
   <section id="panelView" class="hidden flex-1 flex-col md:flex-row bg-dcBg">
-    <!-- 左側選單 -->
     <aside class="w-full md:w-64 bg-dcDark border-b md:border-b-0 md:border-r border-white/10 p-3 space-y-1.5">
       <button
         type="button"
@@ -235,12 +220,9 @@
       </button>
     </aside>
 
-    <!-- 右側主內容區 -->
     <main class="flex-1 p-6 max-w-6xl w-full mx-auto bg-dcBg">
-      <!-- 分頁 1：歡迎與離開訊息 -->
       <div id="panelGreetings" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="space-y-6">
-          <!-- 歡迎訊息設定 -->
           <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-semibold">歡迎訊息設定</h2>
@@ -290,7 +272,6 @@
               >歡迎 {user} 加入 {server}！你是第 {member_count} 位成員。</textarea>
             </div>
 
-            <!-- 用戶自己上傳歡迎大圖 -->
             <div class="space-y-2 pt-1">
               <label for="welcomeBannerInput" class="block text-xs uppercase tracking-wider text-dcMuted">
                 歡迎大圖上傳（顯示於歡迎 UI 下方）
@@ -314,7 +295,6 @@
             </div>
           </div>
 
-          <!-- 離開訊息設定 -->
           <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-semibold">離開訊息設定</h2>
@@ -375,12 +355,10 @@
           </div>
         </div>
 
-        <!-- 右側即時預覽與 JSON -->
         <div class="space-y-6">
           <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-4">
             <h2 class="text-base font-semibold">歡迎訊息 UI 預覽</h2>
 
-            <!-- 歡迎 UI：上方文字「歡迎」＋下方大圖 -->
             <div class="bg-dcInput border border-white/10 rounded-xl overflow-hidden">
               <div class="p-4 space-y-2">
                 <div class="flex items-center justify-between">
@@ -418,7 +396,6 @@
         </div>
       </div>
 
-      <!-- 分頁 2：BUG 回報 -->
       <div id="panelBug" class="hidden max-w-2xl">
         <div class="bg-dcCard border border-white/10 rounded-xl p-5 space-y-4">
           <h2 class="text-base font-semibold">BUG 回報</h2>
@@ -470,7 +447,8 @@
             <textarea
               id="bugSteps"
               rows="3"
-              placeholder="1. ...\n2. ..."
+              placeholder="1. ...
+2. ..."
               class="w-full bg-dcInput text-dcText rounded p-3 text-sm border border-white/10 focus:outline-none focus:border-dcBlurple"
             ></textarea>
           </div>
@@ -493,18 +471,10 @@
   </section>
 
   <script>
-    // 未來接上後端 API 時填入網址，例如 'https://api.example.com'
-    const API_BASE = '';
+    // 填入你的真實後端 API 網址，例如 'https://your-backend.example.com'
+    const API_BASE = 'http://localhost:8000';
     const CLIENT_ID_STORAGE_KEY = 'shiro_bot_client_id_v1';
     const CONFIG_STORAGE_PREFIX = 'shiro_bot_guild_cfg_v1_';
-    const MOCK_AUTH_KEY = 'shiro_bot_mock_auth_v1';
-
-    // 範例管理員伺服器清單（登入後會依伺服器權限篩選 owner 或 ADMINISTRATOR = 0x8）
-    const MOCK_GUILDS = [
-      { id: '100000000000000001', name: '範例伺服器 A（測試群）', owner: true, permissions: '8', bot_joined: true },
-      { id: '100000000000000002', name: '範例伺服器 B（社群群）', owner: false, permissions: '8', bot_joined: false },
-      { id: '100000000000000003', name: '一般成員群（無管理員權限）', owner: false, permissions: '0', bot_joined: true }
-    ];
 
     let currentUser = null;
     let adminGuilds = [];
@@ -548,8 +518,13 @@
       showView('landingView');
     }
 
-    function clickStartSetup() {
-      if (currentUser) {
+    async function clickStartSetup() {
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      const ok = await fetchCurrentSession(true);
+      if (ok && currentUser) {
         renderAdminGuilds();
         showView('guildsView');
       } else {
@@ -558,45 +533,56 @@
     }
 
     function startDiscordLogin() {
-      if (API_BASE) {
-        window.location.href = `${API_BASE}/auth/discord/login`;
-        return;
-      }
-      alert('尚未接上後端（API_BASE 為空）。你可以點下方「前端原型預覽：模擬已登入 Discord」直接測試管理員伺服器清單！');
+      window.location.href = `${API_BASE}/auth/discord/login`;
     }
 
-    function applyLoggedInUser(user, guilds) {
-      currentUser = user;
-      document.getElementById('userName').textContent = user.global_name || user.username || 'Discord 使用者';
-      if (user.avatar_url) {
-        document.getElementById('userAvatar').src = user.avatar_url;
-      }
-      adminGuilds = (guilds || []).filter(hasAdminPermission);
-      renderAdminGuilds();
-      showView('guildsView');
-    }
+    async function fetchCurrentSession(redirectToGuildsIfAuthed = false) {
+      const errEl = document.getElementById('authErrorMsg');
+      try {
+        const res = await fetch(`${API_BASE}/api/me`, {
+          method: 'GET',
+          credentials: 'include'
+        });
+        if (!res.ok) {
+          currentUser = null;
+          adminGuilds = [];
+          return false;
+        }
+        const data = await res.json();
+        if (!data.authenticated || !data.user) {
+          currentUser = null;
+          adminGuilds = [];
+          return false;
+        }
 
-    function mockDiscordLogin() {
-      sessionStorage.setItem(MOCK_AUTH_KEY, '1');
-      applyLoggedInUser(
-        {
-          id: '1117027898486968360',
-          username: 'shiro_admin',
-          global_name: '白（管理員）',
-          avatar_url: './shiro.webp'
-        },
-        MOCK_GUILDS
-      );
+        currentUser = data.user;
+        document.getElementById('userName').textContent = currentUser.global_name || currentUser.username || 'Discord 使用者';
+        if (currentUser.avatar_url) {
+          document.getElementById('userAvatar').src = currentUser.avatar_url;
+        }
+        adminGuilds = (data.guilds || []).filter(hasAdminPermission);
+        renderAdminGuilds();
+        if (redirectToGuildsIfAuthed) {
+          showView('guildsView');
+        }
+        return true;
+      } catch (e) {
+        currentUser = null;
+        adminGuilds = [];
+        errEl.textContent = `無法連線至登入後端（${API_BASE}），請確認後端服務已啟動且 CORS 設定正確。`;
+        errEl.classList.remove('hidden');
+        return false;
+      }
     }
 
     async function logoutUser() {
-      sessionStorage.removeItem(MOCK_AUTH_KEY);
-      if (API_BASE) {
-        try {
-          await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' });
-        } catch (e) {
-          console.error('登出失敗:', e);
-        }
+      try {
+        await fetch(`${API_BASE}/api/logout`, {
+          method: 'POST',
+          credentials: 'include'
+        });
+      } catch (e) {
+        console.error('登出失敗:', e);
       }
       currentUser = null;
       selectedGuild = null;
@@ -668,15 +654,24 @@
           ? '<span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Bot 已在群內</span>'
           : '<span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">尚未加入 Bot</span>';
 
+        const iconHtml = g.icon_url
+          ? `<img src="${g.icon_url}" alt="${g.name}" class="w-10 h-10 rounded-full object-cover border border-white/10 shrink-0" />`
+          : `<div class="w-10 h-10 rounded-full bg-dcInput border border-white/10 flex items-center justify-center text-xs font-bold text-dcMuted shrink-0">${g.name.slice(0, 2)}</div>`;
+
         return `
           <div class="bg-dcCard border border-white/10 rounded-xl p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-2">
+            <div class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] px-2 py-0.5 rounded bg-white/5 text-dcMuted border border-white/10">${roleTag}</span>
                 ${botTag}
               </div>
-              <h3 class="text-base font-bold text-dcText">${g.name}</h3>
-              <p class="text-xs text-dcMuted font-mono">ID: ${g.id}</p>
+              <div class="flex items-center gap-3">
+                ${iconHtml}
+                <div class="min-w-0">
+                  <h3 class="text-base font-bold text-dcText truncate">${g.name}</h3>
+                  <p class="text-xs text-dcMuted font-mono truncate">ID: ${g.id}</p>
+                </div>
+              </div>
             </div>
 
             <div class="flex items-center gap-2 pt-2 border-t border-white/10">
@@ -765,8 +760,8 @@
 
     function getPayload() {
       return {
-        guild_id: selectedGuild ? selectedGuild.id : '100000000000000001',
-        guild_name: selectedGuild ? selectedGuild.name : '範例伺服器',
+        guild_id: selectedGuild ? selectedGuild.id : '',
+        guild_name: selectedGuild ? selectedGuild.name : '',
         welcome: {
           enabled: document.getElementById('welcomeEnabled').checked,
           channel_id: document.getElementById('welcomeChannel').value,
@@ -791,7 +786,7 @@
     }
 
     function renderAll() {
-      const guildName = selectedGuild ? selectedGuild.name : '範例伺服器';
+      const guildName = selectedGuild ? selectedGuild.name : '伺服器';
       const welcomeEnabled = document.getElementById('welcomeEnabled').checked;
       const leaveEnabled = document.getElementById('leaveEnabled').checked;
 
@@ -832,6 +827,7 @@
 
     function saveGreetingConfig() {
       const payload = getPayload();
+      if (!payload.guild_id) return;
       const key = CONFIG_STORAGE_PREFIX + payload.guild_id;
       try {
         localStorage.setItem(key, JSON.stringify(payload));
@@ -912,13 +908,10 @@
       pre.textContent = JSON.stringify(bugData, null, 2);
     }
 
-    // 初始化
+    // 初始化：檢查是否已透過真實 Discord OAuth2 登入
     document.getElementById('botClientIdInput').value = localStorage.getItem(CLIENT_ID_STORAGE_KEY) || '';
-    if (sessionStorage.getItem(MOCK_AUTH_KEY) === '1') {
-      mockDiscordLogin();
-    } else {
-      showView('landingView');
-    }
+    showView('landingView');
+    fetchCurrentSession(false);
   </script>
 </body>
 </html>
