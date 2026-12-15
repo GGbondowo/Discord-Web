@@ -6,21 +6,21 @@
   <title>Shiro Bot — 伺服器與訊息設定</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #121722;
-      --card-2: #182030;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f3f6fb;
-      --muted: #98a4b8;
-      --primary: #5865f2;
-      --primary-hover: #4752c4;
-      --secondary: #1e2638;
-      --secondary-hover: #28334b;
-      --ok-bg: rgba(34, 197, 94, 0.14);
-      --ok-border: rgba(34, 197, 94, 0.4);
+      --bg-black: #07080a;
+      --bg-silver: #2a2e35;
+      --card: rgba(16, 19, 25, 0.82);
+      --card-2: rgba(26, 31, 40, 0.9);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f5f7fa;
+      --muted: #b3bccb;
+      --btn-bg: #ffffff;
+      --btn-bg-hover: #f2f5f9;
+      --btn-text: #0b0d12;
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --ok-border: rgba(34, 197, 94, 0.45);
       --ok-text: #4ade80;
-      --warn-bg: rgba(245, 158, 11, 0.14);
-      --warn-border: rgba(245, 158, 11, 0.4);
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-border: rgba(245, 158, 11, 0.45);
       --warn-text: #fbbf24;
     }
 
@@ -28,9 +28,12 @@
 
     body {
       margin: 0;
+      min-height: 100vh;
       padding: 24px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 50% 12%, rgba(215, 222, 232, 0.18), transparent 52%),
+        linear-gradient(155deg, var(--bg-black) 0%, #14171d 48%, var(--bg-silver) 100%);
       color: var(--text);
       line-height: 1.5;
     }
@@ -46,9 +49,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 18px;
+      padding: 16px 20px;
       margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(10, 12, 16, 0.72);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
     }
 
     .topbar-title {
@@ -56,6 +63,16 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
+    }
+
+    .brand-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.24);
+      flex-shrink: 0;
     }
 
     .topbar h1 {
@@ -86,7 +103,7 @@
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -110,52 +127,114 @@
       color: var(--ok-text);
     }
 
-    button, a.btn-link {
+    /* 首頁同款：白底黑字 + 散發白點螢光粒子特效 */
+    button,
+    a.btn-link,
+    .tab-btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 9px;
-      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
       font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       text-decoration: none;
-      color: #fff;
-      background: var(--primary);
+      color: var(--btn-text);
+      background: var(--btn-bg);
       white-space: nowrap;
       flex-shrink: 0;
-      line-height: 1.2;
-      transition: background 0.15s ease;
+      line-height: 1.25;
+      overflow: visible;
+      isolation: isolate;
+      box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.42),
+        0 0 24px rgba(255, 255, 255, 0.16);
+      transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.2s ease;
     }
 
-    button:hover, a.btn-link:hover { background: var(--primary-hover); }
-    button.secondary, a.btn-link.secondary { background: var(--secondary); }
-    button.secondary:hover, a.btn-link.secondary:hover { background: var(--secondary-hover); }
+    button:hover,
+    a.btn-link:hover,
+    .tab-btn:hover {
+      background: var(--btn-bg-hover);
+      transform: translateY(-1px);
+      box-shadow:
+        0 0 16px rgba(255, 255, 255, 0.72),
+        0 0 34px rgba(255, 255, 255, 0.32);
+    }
+
+    button:active,
+    a.btn-link:active,
+    .tab-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-particles {
+      position: absolute;
+      inset: -14px;
+      pointer-events: none;
+      z-index: -1;
+      overflow: visible;
+    }
+
+    .spark-dot {
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      width: var(--size, 4px);
+      height: var(--size, 4px);
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: 0;
+      box-shadow:
+        0 0 6px #ffffff,
+        0 0 12px rgba(255, 255, 255, 0.9);
+      animation: fireflyFloat var(--dur, 2.8s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes fireflyFloat {
+      0% {
+        opacity: 0;
+        transform: translate(0, 4px) scale(0.55);
+      }
+      25% {
+        opacity: 0.95;
+        transform: translate(calc(var(--dx, 0px) * 0.45), calc(var(--dy, -8px) * 0.45)) scale(1.1);
+      }
+      65% {
+        opacity: 0.7;
+        transform: translate(calc(var(--dx, 0px) * 0.85), calc(var(--dy, -14px) * 0.85)) scale(0.9);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx, 0px), var(--dy, -18px)) scale(0.4);
+      }
+    }
 
     .tabs-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
       margin-bottom: 20px;
-      padding-bottom: 12px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
     }
 
     .tab-btn {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 16px;
+      padding: 9px 18px;
       border-radius: 10px;
+      opacity: 0.82;
     }
 
     .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+      opacity: 1;
+      box-shadow:
+        0 0 18px rgba(255, 255, 255, 0.78),
+        0 0 36px rgba(255, 255, 255, 0.36);
     }
 
     .tab-panel {
@@ -171,7 +250,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
@@ -190,13 +269,14 @@
       background: var(--card);
       border: 1px solid var(--border);
       font-size: 0.88rem;
-      color: #dce4f2;
+      color: #e6ebf2;
+      backdrop-filter: blur(10px);
     }
 
     .guild-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 14px;
+      gap: 16px;
       margin-bottom: 24px;
     }
 
@@ -205,17 +285,25 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      height: 76px;
+      height: 78px;
       padding: 0 16px;
-      border-radius: 12px;
+      border-radius: 14px;
       background: var(--card);
       border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .guild-card.active {
-      border-color: var(--primary);
+      border-color: rgba(255, 255, 255, 0.65);
       background: var(--card-2);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.5),
+        0 0 18px rgba(255, 255, 255, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
     .guild-meta {
@@ -277,11 +365,12 @@
       display: none;
       margin-bottom: 18px;
       padding: 12px 16px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--card);
-      color: #dce4f2;
+      color: #e6ebf2;
       font-size: 0.92rem;
+      backdrop-filter: blur(10px);
     }
 
     .notice-bar.show { display: block; }
@@ -296,9 +385,13 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 22px;
       margin-bottom: 20px;
+      backdrop-filter: blur(14px);
+      box-shadow:
+        0 20px 48px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     .card-header {
@@ -330,11 +423,19 @@
     textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: #0d111a;
+      background: rgba(9, 11, 15, 0.85);
       color: var(--text);
       font-size: 0.95rem;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.12);
     }
 
     textarea {
@@ -351,7 +452,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
       margin-top: 16px;
     }
 
@@ -376,9 +477,9 @@
     .bug-status-msg.err { color: #fca5a5; }
 
     .preview-box {
-      background: #0d111a;
+      background: rgba(9, 11, 15, 0.85);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 14px;
       margin-bottom: 14px;
     }
@@ -389,7 +490,7 @@
     }
 
     .preview-body {
-      color: #dce4f2;
+      color: #e6ebf2;
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -398,7 +499,7 @@
       margin-top: 10px;
       max-width: 100%;
       max-height: 240px;
-      border-radius: 8px;
+      border-radius: 10px;
       display: none;
     }
   </style>
@@ -407,13 +508,14 @@
   <div class="container">
     <header class="topbar">
       <div class="topbar-title">
+        <img src="./shiro.webp" alt="Shiro Bot" class="brand-avatar" />
         <h1>伺服器管理與訊息設定</h1>
         <div class="user-chip" id="userChip">驗證登入狀態中...</div>
       </div>
       <div class="topbar-right">
         <div id="globalSaveStatus" class="status-badge">尚未儲存</div>
-        <button type="button" class="secondary" id="backHomeBtn">回首頁</button>
-        <button type="button" class="secondary" id="logoutBtn">登出</button>
+        <button type="button" id="backHomeBtn">回首頁</button>
+        <button type="button" id="logoutBtn">登出</button>
       </div>
     </header>
 
@@ -448,7 +550,7 @@
     <section id="panelSettings" class="tab-panel">
       <div class="section-header">
         <h2 class="section-title">歡迎與離開訊息設定</h2>
-        <button type="button" class="secondary" id="backToServersTabBtn">返回伺服器列表</button>
+        <button type="button" id="backToServersTabBtn">返回伺服器列表</button>
       </div>
 
       <div id="settingsWorkspace" class="config-grid">
@@ -489,7 +591,7 @@
               <label for="welcomeBanner">歡迎大圖上傳（顯示於歡迎 UI 下方）</label>
               <input type="file" id="welcomeBanner" accept="image/*" />
               <div class="actions" style="margin-top:8px;">
-                <button type="button" class="secondary" id="clearBannerBtn">清除大圖</button>
+                <button type="button" id="clearBannerBtn">清除大圖</button>
               </div>
             </div>
 
@@ -552,7 +654,7 @@
     <section id="panelBug" class="tab-panel">
       <div class="section-header">
         <h2 class="section-title">Bug 回報</h2>
-        <button type="button" class="secondary" id="backToServersFromBugBtn">返回伺服器列表</button>
+        <button type="button" id="backToServersFromBugBtn">返回伺服器列表</button>
       </div>
 
       <section class="card" style="max-width:720px;">
@@ -575,6 +677,41 @@
 
   <script>
     const API_BASE = "https://discord-web-ag31.onrender.com";
+
+    const PARTICLE_PRESETS = [
+      { x: "8%",  y: "24%", size: "3px", dx: "-8px",  dy: "-14px", dur: "2.6s", delay: "0.0s" },
+      { x: "22%", y: "82%", size: "4px", dx: "-6px",  dy: "-16px", dur: "3.1s", delay: "0.5s" },
+      { x: "38%", y: "14%", size: "3px", dx: "4px",   dy: "-15px", dur: "2.9s", delay: "1.1s" },
+      { x: "55%", y: "86%", size: "4px", dx: "7px",   dy: "-14px", dur: "3.3s", delay: "0.3s" },
+      { x: "74%", y: "18%", size: "3px", dx: "9px",   dy: "-16px", dur: "2.7s", delay: "0.9s" },
+      { x: "88%", y: "74%", size: "4px", dx: "10px",  dy: "-13px", dur: "3.0s", delay: "1.4s" },
+      { x: "14%", y: "58%", size: "3px", dx: "-10px", dy: "-12px", dur: "2.5s", delay: "1.7s" },
+      { x: "92%", y: "34%", size: "3px", dx: "8px",   dy: "-15px", dur: "3.2s", delay: "0.7s" },
+    ];
+
+    function decorateButtonsWithParticles(root = document) {
+      root.querySelectorAll("button, a.btn-link").forEach((el) => {
+        if (el.querySelector(".btn-particles")) return;
+        const layer = document.createElement("span");
+        layer.className = "btn-particles";
+        layer.setAttribute("aria-hidden", "true");
+
+        PARTICLE_PRESETS.forEach((p) => {
+          const dot = document.createElement("span");
+          dot.className = "spark-dot";
+          dot.style.setProperty("--x", p.x);
+          dot.style.setProperty("--y", p.y);
+          dot.style.setProperty("--size", p.size);
+          dot.style.setProperty("--dx", p.dx);
+          dot.style.setProperty("--dy", p.dy);
+          dot.style.setProperty("--dur", p.dur);
+          dot.style.setProperty("--delay", p.delay);
+          layer.appendChild(dot);
+        });
+
+        el.appendChild(layer);
+      });
+    }
 
     function getSessionToken() {
       const p = new URLSearchParams(window.location.search);
@@ -696,7 +833,7 @@
           : initial;
 
         const actionHtml = joined
-          ? `<button type="button" class="${isCurrent ? "" : "secondary"} select-guild-btn" data-gid="${gid}">${isCurrent ? "設定中" : "開始設定"}</button>`
+          ? `<button type="button" class="select-guild-btn" data-gid="${gid}">${isCurrent ? "設定中" : "開始設定"}</button>`
           : `<a class="btn-link" href="${buildInviteUrl(gid)}" target="_blank" rel="noopener">邀請機器人</a>`;
 
         card.innerHTML = `
@@ -711,6 +848,8 @@
         `;
         els.guildListGrid.appendChild(card);
       }
+
+      decorateButtonsWithParticles(els.guildListGrid);
 
       els.guildListGrid.querySelectorAll(".select-guild-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -1094,6 +1233,7 @@
       }
     });
 
+    decorateButtonsWithParticles(document);
     updatePreviews();
     initSessionGuilds();
   </script>
