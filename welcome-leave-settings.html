@@ -736,6 +736,7 @@
     let currentUserName = "";
     let managedGuildsCache = [];
     let botClientId = "";
+    let cachedChannelsByGuild = {};
 
     let currentBannerName = "";
     let currentBannerDataUrl = "";
@@ -777,6 +778,53 @@
       sendBugBtn: document.getElementById("sendBugBtn"),
       bugStatusMsg: document.getElementById("bugStatusMsg"),
     };
+
+    const INITIAL_DEFAULTS = {
+      welcomeEnabled: els.welcomeEnabled.checked,
+      welcomeChannel: "",
+      welcomeHeader: els.welcomeHeader.value,
+      welcomeMessage: els.welcomeMessage.value,
+      bannerName: "",
+      bannerDataUrl: "",
+      leaveEnabled: els.leaveEnabled.checked,
+      leaveChannel: "",
+      leaveMessage: els.leaveMessage.value,
+    };
+
+    function resetToDefaultScreen(guildNameForPreview) {
+      const displayGuild = guildNameForPreview || currentGuildName || "Cat Is Thinking";
+      els.welcomeEnabled.checked = INITIAL_DEFAULTS.welcomeEnabled;
+      els.welcomeHeader.value = INITIAL_DEFAULTS.welcomeHeader;
+      els.welcomeMessage.value = INITIAL_DEFAULTS.welcomeMessage;
+      els.welcomeBanner.value = "";
+      currentBannerName = INITIAL_DEFAULTS.bannerName;
+      currentBannerDataUrl = INITIAL_DEFAULTS.bannerDataUrl;
+
+      els.leaveEnabled.checked = INITIAL_DEFAULTS.leaveEnabled;
+      els.leaveMessage.value = INITIAL_DEFAULTS.leaveMessage;
+
+      const chList = cachedChannelsByGuild[currentGuildId] || [];
+      const defaultChId = chList.length > 0 ? String(chList[0].id) : "";
+      populateChannelSelect(els.welcomeChannel, chList, defaultChId);
+      populateChannelSelect(els.leaveChannel, chList, defaultChId);
+
+      updateActiveGuildBanner();
+      els.previewWelcomeHeader.textContent = els.welcomeHeader.value.trim() || "歡迎";
+      els.previewWelcomeBody.textContent = els.welcomeMessage.value
+        .replaceAll("{user}", "@新成員")
+        .replaceAll("{username}", "新成員")
+        .replaceAll("{server}", displayGuild)
+        .replaceAll("{member_count}", "128");
+      els.previewLeaveBody.textContent = els.leaveMessage.value
+        .replaceAll("{user}", "@新成員")
+        .replaceAll("{username}", "新成員")
+        .replaceAll("{server}", displayGuild)
+        .replaceAll("{member_count}", "128");
+      els.previewWelcomeBanner.removeAttribute("src");
+      els.previewWelcomeBanner.style.display = "none";
+
+      setSaveState(false);
+    }
 
     function switchTab(tabName) {
       els.tabServersBtn.classList.toggle("active", tabName === "servers");
@@ -1002,7 +1050,7 @@
 
     function populateChannelSelect(selectEl, channels, preferredId) {
       if (!selectEl) return;
-      const prevVal = preferredId || selectEl.value || "";
+      const prevVal = preferredId || "";
       selectEl.innerHTML = "";
       for (const c of channels) {
         const opt = document.createElement("option");
@@ -1019,10 +1067,12 @@
         fallbackOpt.textContent = `# ${prevVal}`;
         selectEl.appendChild(fallbackOpt);
         selectEl.value = String(prevVal);
+      } else if (selectEl.options.length > 0) {
+        selectEl.selectedIndex = 0;
       }
     }
 
-    async function loadChannelsForGuild(guildId) {
+    async function loadChannelsForGuild(guildId, preferredWelcomeId = "", preferredLeaveId = "") {
       try {
         const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(guildId)}/channels`, {
           method: "GET",
@@ -1033,38 +1083,73 @@
         const data = await resp.json();
         const list = Array.isArray(data.channels) ? data.channels : [];
         if (list.length === 0) return;
-        populateChannelSelect(els.welcomeChannel, list, els.welcomeChannel ? els.welcomeChannel.value : "");
-        populateChannelSelect(els.leaveChannel, list, els.leaveChannel ? els.leaveChannel.value : "");
+        cachedChannelsByGuild[guildId] = list;
+        populateChannelSelect(els.welcomeChannel, list, preferredWelcomeId);
+        populateChannelSelect(els.leaveChannel, list, preferredLeaveId);
       } catch (e) {
         // keep current options
       }
     }
 
-    async function loadSavedSettings() {
+    function parseStoredConfig(rawText) {
+      if (!rawText) return null;
       try {
-        const raw = localStorage.getItem(storageKeyFor(currentGuildId));
-        if (raw) {
-          applyConfigData(JSON.parse(raw));
-        }
+        const parsed = JSON.parse(rawText);
+        if (!parsed || typeof parsed !== "object") return null;
+        const hasWelcome = parsed.welcome && typeof parsed.welcome === "object";
+        const hasLeave = parsed.leave && typeof parsed.leave === "object";
+        if (!hasWelcome && !hasLeave) return null;
+        return parsed;
       } catch (e) {
-        setSaveState(false);
+        return null;
+      }
+    }
+
+    async function loadSavedSettings() {
+      const guildIdAtStart = currentGuildId;
+      resetToDefaultScreen(currentGuildName);
+
+      let loadedConfig = null;
+      try {
+        const raw = localStorage.getItem(storageKeyFor(guildIdAtStart));
+        loadedConfig = parseStoredConfig(raw);
+      } catch (e) {
+        loadedConfig = null;
       }
 
       try {
-        const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(currentGuildId)}/config`, {
+        const resp = await fetch(`${API_BASE}/api/guilds/${encodeURIComponent(guildIdAtStart)}/config`, {
           method: "GET",
           credentials: "include",
           headers: authHeaders(),
         });
         if (resp.ok) {
           const remoteCfg = await resp.json();
-          applyConfigData(remoteCfg);
+          const validRemote = parseStoredConfig(JSON.stringify(remoteCfg));
+          if (validRemote) {
+            loadedConfig = validRemote;
+          }
         }
       } catch (e) {
         // ignore offline/404
       }
 
-      await loadChannelsForGuild(currentGuildId);
+      if (currentGuildId !== guildIdAtStart) return;
+
+      if (loadedConfig) {
+        applyConfigData(loadedConfig);
+        await loadChannelsForGuild(
+          guildIdAtStart,
+          loadedConfig.welcome && loadedConfig.welcome.channel_id ? String(loadedConfig.welcome.channel_id) : "",
+          loadedConfig.leave && loadedConfig.leave.channel_id ? String(loadedConfig.leave.channel_id) : ""
+        );
+      } else {
+        resetToDefaultScreen(currentGuildName);
+        await loadChannelsForGuild(guildIdAtStart, "", "");
+        if (currentGuildId === guildIdAtStart && !loadedConfig) {
+          setSaveState(false);
+        }
+      }
     }
 
     async function initSessionGuilds() {
@@ -1234,7 +1319,7 @@
     });
 
     decorateButtonsWithParticles(document);
-    updatePreviews();
+    resetToDefaultScreen(currentGuildName);
     initSessionGuilds();
   </script>
 </body>
